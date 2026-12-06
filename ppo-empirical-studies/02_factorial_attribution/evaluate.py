@@ -60,19 +60,52 @@ def eval_jax_npz(env_id, model_path, n_ep):
     return out
 
 
+def _eval_worker(args):
+    env_id, ext, mp_str, n_ep = args
+    import os
+    os.environ["OMP_NUM_THREADS"] = "1"
+    os.environ["MKL_NUM_THREADS"] = "1"
+    os.environ["XLA_FLAGS"] = "--xla_cpu_multi_thread_eigen=false"
+    import sys as _sys
+    _sys.path.insert(0, str(config.BASE_DIR))
+    mp = Path(mp_str)
+    if ext == "zip":
+        return eval_sb3_zip(env_id, mp, n_ep)
+    if ext == "pt":
+        from eval_torch import eval_torch_pt
+        return eval_torch_pt(env_id, mp, n_ep)
+    return eval_jax_npz(env_id, mp, n_ep)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--env", default=None, choices=config.ENVS)
+    ap.add_argument("--incremental", action="store_true",
+                    help="Preserve already-evaluated columns from eval_rewards_<env>.csv")
+    ap.add_argument("--workers", type=int, default=1,
+                    help="Parallel worker processes for evaluation (default: 1)")
     args = ap.parse_args()
     envs = [args.env] if args.env else list(config.ENVS)
     variants.ensure_dirs()
 
     import sys
+    from concurrent.futures import ProcessPoolExecutor
     sys.path.insert(0, str(config.BASE_DIR))
     from eval_torch import eval_torch_pt
 
     for env_id in envs:
         per_seed: dict[str, list[float]] = {}
+        tdir = Path(variants.TABLES_DIR)
+        existing_csv = tdir / f"eval_rewards_{env_id}.csv"
+        if args.incremental and existing_csv.exists():
+            with open(existing_csv, encoding="utf-8") as f:
+                rdr = list(csv.reader(f))
+            if rdr:
+                header = rdr[0]
+                for ci, col in enumerate(header):
+                    per_seed[col] = [float(row[ci]) for row in rdr[1:]]
+
+        jobs = []
         for v in VARIANTS:
             vid = v["id"]
             ext = {"sb3_torch": "zip"}.get(
@@ -88,19 +121,35 @@ def main() -> None:
                     continue
                 found.append((seed, mp))
             for seed, mp in sorted(found):
+                col = f"{vid}__seed{seed}"
+                if args.incremental and col in per_seed and len(per_seed[col]) == config.N_EVAL_EPISODES:
+                    continue
+                jobs.append((col, vid, seed, ext, str(mp)))
+
+        if args.workers > 1 and len(jobs) > 1:
+            with ProcessPoolExecutor(max_workers=args.workers) as ex:
+                futs = {ex.submit(_eval_worker, (env_id, ext, mp_str, config.N_EVAL_EPISODES)): (col, vid, seed)
+                        for col, vid, seed, ext, mp_str in jobs}
+                for fut, (col, vid, seed) in futs.items():
+                    rew = fut.result()
+                    per_seed[col] = rew
+                    print(f"  {vid} seed={seed}: mean={np.mean(rew):.2f} "
+                          f"std={np.std(rew):.2f}", flush=True)
+        else:
+            for col, vid, seed, ext, mp_str in jobs:
+                mp = Path(mp_str)
                 if ext == "zip":
                     rew = eval_sb3_zip(env_id, mp, config.N_EVAL_EPISODES)
                 elif ext == "pt":
                     rew = eval_torch_pt(env_id, mp, config.N_EVAL_EPISODES)
                 else:
                     rew = eval_jax_npz(env_id, mp, config.N_EVAL_EPISODES)
-                per_seed[f"{vid}__seed{seed}"] = rew
+                per_seed[col] = rew
                 print(f"  {vid} seed={seed}: mean={np.mean(rew):.2f} "
                       f"std={np.std(rew):.2f}", flush=True)
         if not per_seed:
             print(f"[{env_id}] no models found, skipping")
             continue
-        tdir = Path(variants.TABLES_DIR)
         tdir.mkdir(parents=True, exist_ok=True)
         cols = sorted(per_seed)
         with open(tdir / f"eval_rewards_{env_id}.csv", "w",

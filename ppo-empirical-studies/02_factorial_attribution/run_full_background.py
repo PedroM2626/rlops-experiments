@@ -7,7 +7,8 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-PY = r"C:\Users\Acer\AppData\Local\Programs\Python\Python311\python.exe"
+PY = sys.executable
+_TIMESTEPS_SCALE = "1.0"
 
 import config as _c
 import variants as _v
@@ -22,7 +23,7 @@ def model_exists(vid: str, env_id: str, seed: int) -> bool:
 def job_cmd(vid: str, env_id: str, seed: int) -> list[str]:
     v = next(x for x in _v.VARIANTS if x["id"] == vid)
     cmd = [v["script"], "--env", env_id, "--seed", str(seed),
-           "--timesteps-scale", "1.0"]
+           "--timesteps-scale", _TIMESTEPS_SCALE]
     if v["mode"]:
         cmd += ["--mode", v["mode"]]
     if v.get("abl"):
@@ -83,7 +84,10 @@ if __name__ == "__main__":
                     help="comma-separated variant ids (e.g. jax_sb3,jax_cleanrl)")
     ap.add_argument("--seeds", default=None,
                     help="comma-separated seeds (default: config.SEEDS)")
+    ap.add_argument("--timesteps-scale", default="1.0",
+                    help="scale factor for TOTAL_TIMESTEPS (default: 1.0)")
     _a = ap.parse_args()
+    _TIMESTEPS_SCALE = str(_a.timesteps_scale)
     if _a.env:
         _c.ENVS = [_a.env]
     _only = set(_a.only.split(",")) if _a.only else None

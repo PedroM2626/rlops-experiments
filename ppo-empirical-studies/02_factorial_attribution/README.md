@@ -188,8 +188,11 @@ Tables: `results/tables/contrasts_*.md` and `contrasts_ablation_*.md`.
   of the variance. The SE of a two-arm paired contrast is 39.3 at n=3 with
   100 episodes and 38.2 with infinitely many, but 17.6 at n=15 with 100.
   Adding seeds buys precision; adding episodes does not.
-- Power: 10 seeds in the main arms and 5 in the ablations; Q1 still has a wide
-  CI because of SB3's collapsed seed. `solved` (≥200 on LunarLander)
-  requires extra seeds or per-env tuning, out of scope for this comparison.
-- CartPole remains saturated; a smaller budget (~50–100k steps) would make it
-  discriminative again.
+- Power: 10 seeds in both the main arms and the JAX single-delta ablations (seeds
+  5–9 added to all 4 ablation arms; see updated `results/tables/contrasts_ablation_LunarLander-v3.md`:
+  `novclip` $= +31.74$, $p=0.0096$; `noanneal` $= +22.99$, $p=0.0004$; `fullmse` $= -0.69$, $p=0.9192$;
+  `tboot` $= -18.29$, $p=0.1028$). Q1 still has a wide CI because of SB3's collapsed seed.
+  `solved` (≥200 on LunarLander) requires extra seeds or per-env tuning, out of scope for this comparison.
+- CartPole at 500k steps remains saturated; a non-saturated discriminative run at 50k steps
+  (`--timesteps-scale 0.1`, $n=10$ seeds) is stored in `results_cartpole50k/` and reverses the
+  within-JAX spec sign (`Q5`: `jax_sb3 - jax_cleanrl` $= -79.85$, $p = 0.0012$, Cliff's $d = -0.550$).

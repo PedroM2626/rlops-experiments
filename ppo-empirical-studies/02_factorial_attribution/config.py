@@ -16,7 +16,7 @@ import os
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent
-RESULTS_DIR = BASE_DIR / "results"
+RESULTS_DIR = Path(os.environ.get("PPO_RESULTS_DIR", str(BASE_DIR / "results")))
 MODELS_DIR = RESULTS_DIR / "models"
 CURVES_DIR = RESULTS_DIR / "curves"
 PLOTS_DIR = RESULTS_DIR / "plots"

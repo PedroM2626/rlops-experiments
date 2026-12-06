@@ -134,7 +134,7 @@ While the high-level formulas are universal, canonical implementations diverge a
 
 ## 4. Phase 1: Multi-Library Ecosystem Benchmark
 
-Phase 1 evaluated 7 implementations across 12 sequential empirical iterations to measure ecosystem variance under controlled conditions.
+Phase 1 evaluated 7 distinct PPO libraries/implementations across 8 configurations (with Stable-Baselines3 evaluated under both default and RL Zoo hyperparameters) over 12 sequential empirical iterations to measure ecosystem variance under controlled conditions.
 
 ### Implementations Evaluated
 
@@ -222,18 +222,32 @@ All contrasts evaluated using 5,000 bootstrap resamples with 95% confidence inte
 > When the algorithmic specification is strictly held constant, changing the execution runtime from PyTorch to JAX yields no statistically significant difference ($p = 0.7912$ under SB3 spec; $p = 0.2460$ under CleanRL spec). 
 > Conversely, altering the algorithmic specification inside the *same* execution runtime (JAX) produces a statistically significant $+50.32$ point increase in return ($p < 0.0001$, large Cliff's effect size $d = 0.720$).
 
-### Single-Delta Ablations in JAX (`LunarLander-v3`, $n=5$ Seeds)
+### Single-Delta Ablations in JAX (`LunarLander-v3`, $n=10$ Seeds)
 
-To isolate which of the 4 specification deltas drove the $+50.32$ point shift, single-delta ablations were benchmarked against `jax_cleanrl`:
+To isolate which of the 4 specification deltas drove the $+50.32$ point shift, single-delta ablations were benchmarked against `jax_cleanrl` across all 10 seeds (`0..9`):
 
 | Ablation Arm | Delta Toggled from CleanRL | Contrast vs. `jax_cleanrl` | 95% Confidence Interval | $p$-value | Cliff's $d$ |
 |---|---|---|---|---|---|
-| `jax_abl_novclip` | Value loss clipping **disabled** | **$+41.90$** | **$[+20.55, +57.77]$** | **$< 0.0001$** | **$+0.920$** |
-| `jax_abl_noanneal` | LR annealing **disabled** (constant LR) | **$+20.42$** | **$[+4.25, +41.83]$** | **$< 0.0001$** | **$+0.680$** |
-| `jax_abl_fullmse` | MSE factor set to **$1.0$** (full MSE) | $+0.31$ | $[-18.28, +18.28]$ | $0.9564$ | $+0.040$ |
-| `jax_abl_tboot` | Timeout bootstrapping **enabled** | $-8.60$ | $[-27.15, +11.88]$ | $0.3240$ | $-0.440$ |
+| `jax_abl_novclip` | Value loss clipping **disabled** | **$+31.74$** | **$[+7.95, +53.49]$** | **$0.0096$** | **$+0.520$** |
+| `jax_abl_noanneal` | LR annealing **disabled** (constant LR) | **$+22.99$** | **$[+8.30, +40.10]$** | **$0.0004$** | **$+0.300$** |
+| `jax_abl_fullmse` | MSE factor set to **$1.0$** (full MSE) | $-0.69$ | $[-23.55, +25.20]$ | $0.9192$ | $+0.020$ |
+| `jax_abl_tboot` | Timeout bootstrapping **enabled** | $-18.29$ | $[-40.21, +3.77]$ | $0.1028$ | $-0.300$ |
 
-**Conclusion**: Value function loss clipping (`novclip`) is the primary driver, accounting for $\approx 83\%$ ($+41.90$ points) of the entire specification gap on LunarLander-v3. Constant learning rate (`noanneal`) accounts for the second largest boost ($+20.42$ points). Full MSE scaling and timeout bootstrapping show no statistically significant main effect on this environment.
+**Conclusion**: Expanding from $n=5$ to $n=10$ seeds confirms that disabling value function loss clipping (`novclip`, $+31.74$, $\approx 63\%$ of the gap) and keeping a constant learning rate (`noanneal`, $+22.99$, $\approx 46\%$ of the gap) are the two statistically significant drivers on `LunarLander-v3`. Full MSE scaling has a null effect ($p = 0.9192$) and timeout bootstrapping is not statistically significant ($p = 0.1028$).
+
+### Non-Saturated Discriminative Regime: `CartPole-v1` at 50k Steps ($n=10$ Seeds)
+
+Because `CartPole-v1` saturates at the 500-point ceiling under the 500k-step budget, the full $2 \times 2$ factorial matrix plus bridge arm was also evaluated at 50,000 steps (`--timesteps-scale 0.1`, saved in `02_factorial_attribution/results_cartpole50k/`):
+
+| Arm (`CartPole-v1`, 50k steps) | Mean Return ($n=10$) | Std | Median |
+|---|---|---|---|
+| `jax_cleanrl` | **487.34** | 11.76 | 492.37 |
+| `cleanrl_torch` | 474.79 | 51.50 | 499.29 |
+| `sb3_torch` | 473.89 | 34.77 | 495.56 |
+| `cleanrl_sb3mode_torch` | 470.29 | 51.01 | 490.32 |
+| `jax_sb3` | 407.44 | 81.57 | 424.89 |
+
+In this pre-saturation regime, the within-JAX specification contrast **reverses sign** relative to `LunarLander-v3`: **Q5 (`jax_sb3 - jax_cleanrl`) $= -79.85$** (95% CI $[-129.47, -31.92]$, $p = 0.0012$, Cliff's $d = -0.550$), while `Q2` (`sb3_torch - jax_sb3`) $= +65.92$ ($p = 0.0092$) and `Q6` (`cleanrl_sb3mode_torch - jax_sb3`) $= +62.84$ ($p = 0.0024$). This demonstrates that the optimal PPO micro-specification is **environment- and horizon-dependent** rather than universally favoring SB3 over CleanRL.
 
 ---
 

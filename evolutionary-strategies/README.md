@@ -751,6 +751,33 @@ Every comparison above uses default hyperparameters. `run_hparam_search.py` (`re
 * **Sensitivity to hyperparameters differs by family** (tuning-stage scores of the 12 random configurations, measured): for the evolutionary algorithms they span $-1219$ to $-373$ (DE), $-1166$ to $-486$ (OpenAI-ES), $-997$ to $-280$ (PBIL), $-1038$ to $-234$ (CMA-ES) and $-732$ to $-273$ (SimpleGA); for SAC $-143$ to $-137$ and for TD3 $-145$ to $-140$. In this search space the TD methods are almost insensitive to the choice, the evolutionary ones very sensitive.
 * **Caveats (important for reading the gains)**: (i) for DE, OpenAI-ES and PBIL the selected configuration has population $128$ instead of $32$, i.e. $\approx 2.05\times10^{7}$ instead of $5.1\times10^{6}$ simulated steps, so their gain mixes tuning with a $4\times$ larger budget; the equal-effort criterion is the number of trials, not environment steps. SimpleGA ($+112.6$, population 32 in both) and CMA-ES keep the same budget. (ii) The tuning-stage score of the selected configuration is optimistic: $-272.9$ became $-443.4$ for SimpleGA, $-233.5$ became $-441.0$ for CMA-ES and $-137.3$ became $-151.1$ for SAC, a selection effect (best of 12 on 2 seeds) plus the change of seeds and test seed, i.e. the same winner's curse as in Section 6.1, here applied to hyperparameters. (iii) Mean return and success do not always move together: tuned DE has a lower success ($20.2\%$) than the default ($24.8\%$) despite a higher mean return. (iv) The search spaces are small, random, and not equal in difficulty across algorithms; a larger search could change the evolutionary numbers.
 
+#### 6.10.1 Equal-Effort Hyperparameter Search for Family 2 (GP) on `Pendulum-v1`
+
+Using the exact same 12-trial random search protocol (`run_hparam_search_gp.py`, 2 tuning seeds `[1001, 1002]`, tuning test seed `77777`, final evaluation on 10 reporting seeds `[42..909]` with test seed `99999`, Pendulum GP budget $G=40, N=8$, saved in `results/hparam_search_gp_pendulum.json`):
+
+| Algorithm | Selected Config | Tune Best | Final Tuned ($S=10$) | Final Default ($S=10$) | Success (Tuned) |
+|:---|:---|:---:|:---:|:---:|:---:|
+| **LinearGP** | `pop=64, prog_len=24, extra=4, mut=0.15, cx=0.7` | $-709.5$ | $-1195.0 \pm 167.4$ | $-1189.1 \pm 186.0$ | $0.0\%$ |
+| **CartesianGP** | `pop=32, n_cols=50, mut=0.20` | $-672.8$ | **$-797.5 \pm 205.4$** | $-1097.9 \pm 217.0$ | $1.8\%$ |
+
+* **LinearGP**: despite finding $-709.5$ on the 2 tuning seeds, the selected configuration collapses back to $-1195.0$ on the 10 disjoint reporting seeds (indistinguishable from default $-1189.1$). This confirms that hyperparameter tuning alone does not resolve LinearGP's structural degeneracy on `Pendulum-v1` (Section 6.8) and illustrates hyperparameter winner's curse.
+* **CartesianGP**: tuning yields a genuine $+300.4$ point gain ($-1097.9 \to -797.5$, reaching $-526.3$ and $18.0\%$ success on seed 909), with the same caveat as DE/OpenAI-ES/PBIL above that the selected configuration uses a $4\times$ larger population (`pop=32` vs. `8`).
+
+#### 6.10.2 Equal-Effort Hyperparameter Search for TD Baselines Outside `Pendulum-v1`
+
+To verify whether the non-Pendulum TD results of Section 6.5.6 were artifacts of default hyperparameters, the same 12-trial random search protocol was run (`run_hparam_search_td_other_envs.py`, 50,000 steps per run, 5 reporting seeds `[42, 101, 202, 303, 404]`, saved in `results/hparam_search_td_other_envs.json`):
+
+| Task (50k steps) | Selected Config | Tune Best | Final Tuned ($S=5$) | Final Default ($S=5$) | Success (Tuned vs Def) |
+|:---|:---|:---:|:---:|:---:|:---:|
+| **DQN — CartPole-v1** | `lr=1e-3, h=128, b=64, γ=0.98, tgt=250, eps=0.1` | $337.1$ | **$283.4 \pm 200.7$** | $109.9 \pm 99.9$ | $42.4\%$ vs $1.0\%$ |
+| **DQN — Acrobot-v1** | `lr=1e-3, h=128, b=64, γ=0.98, tgt=250, eps=0.5` | $-79.2$ | $-215.9 \pm 191.1$ | $-219.7 \pm 180.9$ | $62.4\%$ vs $54.2\%$ |
+| **SAC — MountainCarCont.** | `lr=1e-3, h=64, γ=0.99, τ=0.01, b=128, H=-0.5` | $0.0$ | $-0.00 \pm 0.00$ | $-0.00 \pm 0.01$ | $0.0\%$ vs $0.0\%$ |
+| **TD3 — MountainCarCont.** | `lr=1e-4, h=128, γ=0.99, τ=0.01, b=256, σ=0.1` | $-0.01$ | $-0.05 \pm 0.04$ | $-0.03 \pm 0.03$ | $0.0\%$ vs $0.0\%$ |
+
+* On **CartPole-v1**, tuning DQN more than doubles mean return ($109.9 \to 283.4$, with 2/5 seeds hitting the 500.0 ceiling), though high between-seed variance keeps it behind CMA-ES.
+* On **Acrobot-v1**, tuned DQN achieves $-81$ to $-85$ on 3/5 seeds but collapses on 2/5 seeds, leaving the 5-seed mean ($-215.9$) close to default ($-219.7$).
+* On **MountainCarContinuous-v0**, **0.0% success** is observed across all 24 tuning trials and all 20 final runs for both SAC and TD3 (even with `expl_noise=0.5`, `start_steps=5000`, or `target_entropy=-2.0`), confirming that their failure under sparse rewards is an exploration bottleneck rather than a hyperparameter default artifact.
+
 ### 6.11 Summary: What the Experiments Establish and What They Do Not
 
 **Established (measured, with the stated seeds and budgets):**
@@ -763,8 +790,8 @@ Every comparison above uses default hyperparameters. `run_hparam_search.py` (`re
 
 **Not established:**
 * **Why** the evolutionary methods need more samples: credit assignment (Section 6.5.2, hypothesis 1) was not tested; only network size, population size, experience reuse and tuning were.
-* Anything about GP (Family 2) beyond the diagnostics of Section 6.8: GP was not tuned, and LinearGP is degenerate on Pendulum.
-* Generality beyond these four environments, the `Pendulum-v1` tuning spaces, $S=5$ to $S=20$ seeds and budgets of $\le 2\times10^{7}$ simulated steps; the hyperparameter search covers Pendulum only and the TD baselines on the other environments are untuned.
+* How to fix LinearGP's structural degeneracy on `Pendulum-v1` (Section 6.10.1 shows equal-effort tuning does not resolve it, whereas CartesianGP improves by $+300.4$ points with a $4\times$ larger population).
+* Generality beyond these four low-dimensional classic-control environments, the tested random search spaces, $S=5$ to $S=20$ seeds, and budgets of $\le 2\times10^{7}$ simulated steps.
 
 ---
 
@@ -826,11 +853,13 @@ evolutionary-strategies/
 ├── run_pendulum_angle_analysis.py     # Per-initial-angle breakdown (Section 6.5.3)
 ├── run_equal_budget.py                # CMA-ES at equal environment-step budgets (Section 6.5.4)
 ├── run_cmaes_popsize.py               # CMA-ES population size lambda in {25, 100, 400} (Section 6.5.5)
-├── run_hparam_search.py               # Equal-effort random hyperparameter search for all algorithms (Section 6.10)
+├── run_hparam_search.py               # Equal-effort random hyperparameter search for F1/F3/SAC/TD3 on Pendulum (Section 6.10)
+├── run_hparam_search_gp.py            # Equal-effort random hyperparameter search for Family 2 (GP) on Pendulum (Section 6.10.1)
+├── run_hparam_search_td_other_envs.py # Equal-effort random hyperparameter search for TD baselines outside Pendulum (Section 6.10.2)
 ├── diagnose_linear_gp_pendulum.py     # LinearGP degeneracy diagnosis (Section 6.8)
 ├── run_mean_vs_best_eval.py           # Best individual vs distribution mean, standard and larger budget (Section 6.9)
 ├── generate_readme_tables.py          # Regenerates the data tables of this README from results/
-├── run_benchmark.py, run_gp_only.py   # Standalone training scripts (not used for the reported tables, see Section 10)
+├── legacy/run_benchmark.py, legacy/run_gp_only.py # Earlier standalone training scripts (write to results/legacy/, not used for reported tables)
 ├── generate_final_plots.py            # Training-curve / bar figures from raw_results.json and gp_results.json
 ├── results/                  # Raw data and figures (JSON/CSV files named after the section that uses them):
 │   ├── validation_100_*.{json,csv,png}, optimism_gap_analysis.png, results_summary.csv, raw_results.json, gp_results.json
@@ -904,7 +933,7 @@ python run_mean_vs_best_eval.py --generations 200 --rollouts 4 --seeds 42 101 20
 python generate_readme_tables.py
 ```
 
-`run_benchmark.py` (default mode: $G=150$, $N_{\text{rollouts}}=4$) and `run_gp_only.py` are earlier standalone training scripts; they write the same files under `results/` with different budgets, so running them overwrites the data behind the tables above and they are not part of the reproduction recipe.
+`legacy/run_benchmark.py` (default mode: $G=150$, $N_{\text{rollouts}}=4$) and `legacy/run_gp_only.py` are earlier standalone training scripts kept for archival reference; they write to `results/legacy/` so they cannot accidentally overwrite the data behind the tables above, and they are not part of the reproduction recipe.
 
 ---
 

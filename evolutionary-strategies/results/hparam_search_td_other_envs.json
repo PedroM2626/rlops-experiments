@@ -1,0 +1,882 @@
+{
+ "dqn_cartpole": {
+  "algo": "dqn",
+  "env": "CartPole-v1",
+  "steps": 50000,
+  "trials": [
+   {
+    "config": {
+     "lr": 0.003,
+     "hidden": 64,
+     "batch": 64,
+     "gamma": 0.99,
+     "target_every": 250,
+     "eps_frac": 0.2
+    },
+    "tune_score": 171.225,
+    "tune_success": 1.0
+   },
+   {
+    "config": {
+     "lr": 0.0003,
+     "hidden": 64,
+     "batch": 128,
+     "gamma": 0.98,
+     "target_every": 500,
+     "eps_frac": 0.5
+    },
+    "tune_score": 87.505,
+    "tune_success": 0.0
+   },
+   {
+    "config": {
+     "lr": 0.003,
+     "hidden": 128,
+     "batch": 128,
+     "gamma": 0.98,
+     "target_every": 500,
+     "eps_frac": 0.2
+    },
+    "tune_score": 259.27,
+    "tune_success": 47.0
+   },
+   {
+    "config": {
+     "lr": 0.0003,
+     "hidden": 64,
+     "batch": 64,
+     "gamma": 0.99,
+     "target_every": 500,
+     "eps_frac": 0.5
+    },
+    "tune_score": 102.315,
+    "tune_success": 0.0
+   },
+   {
+    "config": {
+     "lr": 0.0003,
+     "hidden": 128,
+     "batch": 128,
+     "gamma": 0.99,
+     "target_every": 100,
+     "eps_frac": 0.2
+    },
+    "tune_score": 9.375,
+    "tune_success": 0.0
+   },
+   {
+    "config": {
+     "lr": 0.001,
+     "hidden": 128,
+     "batch": 128,
+     "gamma": 0.98,
+     "target_every": 250,
+     "eps_frac": 0.2
+    },
+    "tune_score": 290.32,
+    "tune_success": 17.5
+   },
+   {
+    "config": {
+     "lr": 0.0003,
+     "hidden": 64,
+     "batch": 64,
+     "gamma": 0.98,
+     "target_every": 500,
+     "eps_frac": 0.2
+    },
+    "tune_score": 118.215,
+    "tune_success": 0.0
+   },
+   {
+    "config": {
+     "lr": 0.0003,
+     "hidden": 64,
+     "batch": 64,
+     "gamma": 0.99,
+     "target_every": 500,
+     "eps_frac": 0.1
+    },
+    "tune_score": 147.45999999999998,
+    "tune_success": 0.0
+   },
+   {
+    "config": {
+     "lr": 0.001,
+     "hidden": 64,
+     "batch": 128,
+     "gamma": 0.98,
+     "target_every": 100,
+     "eps_frac": 0.1
+    },
+    "tune_score": 187.625,
+    "tune_success": 15.5
+   },
+   {
+    "config": {
+     "lr": 0.001,
+     "hidden": 128,
+     "batch": 64,
+     "gamma": 0.98,
+     "target_every": 250,
+     "eps_frac": 0.1
+    },
+    "tune_score": 337.13,
+    "tune_success": 50.0
+   },
+   {
+    "config": {
+     "lr": 0.003,
+     "hidden": 64,
+     "batch": 128,
+     "gamma": 0.99,
+     "target_every": 500,
+     "eps_frac": 0.5
+    },
+    "tune_score": 78.54499999999999,
+    "tune_success": 0.0
+   },
+   {
+    "config": {
+     "lr": 0.001,
+     "hidden": 128,
+     "batch": 64,
+     "gamma": 0.98,
+     "target_every": 250,
+     "eps_frac": 0.5
+    },
+    "tune_score": 120.57000000000001,
+    "tune_success": 0.0
+   }
+  ],
+  "final": {
+   "best": {
+    "404": {
+     "test_mean": 189.55,
+     "success_pct": 0.0
+    },
+    "42": {
+     "test_mean": 500.0,
+     "success_pct": 100.0
+    },
+    "202": {
+     "test_mean": 135.53,
+     "success_pct": 12.0
+    },
+    "303": {
+     "test_mean": 92.05,
+     "success_pct": 0.0
+    },
+    "101": {
+     "test_mean": 500.0,
+     "success_pct": 100.0
+    }
+   },
+   "default": {
+    "42": {
+     "test_mean": 96.67,
+     "success_pct": 0.0
+    },
+    "101": {
+     "test_mean": 69.5,
+     "success_pct": 0.0
+    },
+    "202": {
+     "test_mean": 285.12,
+     "success_pct": 5.0
+    },
+    "303": {
+     "test_mean": 45.69,
+     "success_pct": 0.0
+    },
+    "404": {
+     "test_mean": 52.58,
+     "success_pct": 0.0
+    }
+   }
+  },
+  "best_config": {
+   "lr": 0.001,
+   "hidden": 128,
+   "batch": 64,
+   "gamma": 0.98,
+   "target_every": 250,
+   "eps_frac": 0.1
+  },
+  "default_config": {
+   "lr": 0.001,
+   "hidden": 64,
+   "batch": 64,
+   "gamma": 0.99,
+   "target_every": 250,
+   "eps_frac": 0.2
+  }
+ },
+ "dqn_acrobot": {
+  "algo": "dqn",
+  "env": "Acrobot-v1",
+  "steps": 50000,
+  "trials": [
+   {
+    "config": {
+     "lr": 0.003,
+     "hidden": 64,
+     "batch": 64,
+     "gamma": 0.99,
+     "target_every": 250,
+     "eps_frac": 0.2
+    },
+    "tune_score": -290.79,
+    "tune_success": 45.0
+   },
+   {
+    "config": {
+     "lr": 0.0003,
+     "hidden": 64,
+     "batch": 128,
+     "gamma": 0.98,
+     "target_every": 500,
+     "eps_frac": 0.5
+    },
+    "tune_score": -314.395,
+    "tune_success": 25.0
+   },
+   {
+    "config": {
+     "lr": 0.003,
+     "hidden": 128,
+     "batch": 128,
+     "gamma": 0.98,
+     "target_every": 500,
+     "eps_frac": 0.2
+    },
+    "tune_score": -225.83,
+    "tune_success": 44.0
+   },
+   {
+    "config": {
+     "lr": 0.0003,
+     "hidden": 64,
+     "batch": 64,
+     "gamma": 0.99,
+     "target_every": 500,
+     "eps_frac": 0.5
+    },
+    "tune_score": -83.91499999999999,
+    "tune_success": 89.5
+   },
+   {
+    "config": {
+     "lr": 0.0003,
+     "hidden": 128,
+     "batch": 128,
+     "gamma": 0.99,
+     "target_every": 100,
+     "eps_frac": 0.2
+    },
+    "tune_score": -81.03,
+    "tune_success": 94.0
+   },
+   {
+    "config": {
+     "lr": 0.001,
+     "hidden": 128,
+     "batch": 128,
+     "gamma": 0.98,
+     "target_every": 250,
+     "eps_frac": 0.2
+    },
+    "tune_score": -209.49,
+    "tune_success": 64.0
+   },
+   {
+    "config": {
+     "lr": 0.0003,
+     "hidden": 64,
+     "batch": 64,
+     "gamma": 0.98,
+     "target_every": 500,
+     "eps_frac": 0.2
+    },
+    "tune_score": -304.14,
+    "tune_success": 30.5
+   },
+   {
+    "config": {
+     "lr": 0.0003,
+     "hidden": 64,
+     "batch": 64,
+     "gamma": 0.99,
+     "target_every": 500,
+     "eps_frac": 0.1
+    },
+    "tune_score": -88.38499999999999,
+    "tune_success": 86.5
+   },
+   {
+    "config": {
+     "lr": 0.001,
+     "hidden": 64,
+     "batch": 128,
+     "gamma": 0.98,
+     "target_every": 100,
+     "eps_frac": 0.1
+    },
+    "tune_score": -83.355,
+    "tune_success": 87.5
+   },
+   {
+    "config": {
+     "lr": 0.001,
+     "hidden": 128,
+     "batch": 64,
+     "gamma": 0.98,
+     "target_every": 250,
+     "eps_frac": 0.1
+    },
+    "tune_score": -93.7,
+    "tune_success": 82.5
+   },
+   {
+    "config": {
+     "lr": 0.003,
+     "hidden": 64,
+     "batch": 128,
+     "gamma": 0.99,
+     "target_every": 500,
+     "eps_frac": 0.5
+    },
+    "tune_score": -83.63,
+    "tune_success": 88.5
+   },
+   {
+    "config": {
+     "lr": 0.001,
+     "hidden": 128,
+     "batch": 64,
+     "gamma": 0.98,
+     "target_every": 250,
+     "eps_frac": 0.5
+    },
+    "tune_score": -79.235,
+    "tune_success": 94.0
+   }
+  ],
+  "final": {
+   "best": {
+    "101": {
+     "test_mean": -495.85,
+     "success_pct": 1.0
+    },
+    "202": {
+     "test_mean": -335.91,
+     "success_pct": 30.0
+    },
+    "42": {
+     "test_mean": -85.27,
+     "success_pct": 92.0
+    },
+    "404": {
+     "test_mean": -81.04,
+     "success_pct": 93.0
+    },
+    "303": {
+     "test_mean": -81.38,
+     "success_pct": 96.0
+    }
+   },
+   "default": {
+    "42": {
+     "test_mean": -85.39,
+     "success_pct": 88.0
+    },
+    "101": {
+     "test_mean": -404.78,
+     "success_pct": 10.0
+    },
+    "404": {
+     "test_mean": -90.18,
+     "success_pct": 86.0
+    },
+    "303": {
+     "test_mean": -87.63,
+     "success_pct": 80.0
+    },
+    "202": {
+     "test_mean": -430.4,
+     "success_pct": 7.0
+    }
+   }
+  },
+  "best_config": {
+   "lr": 0.001,
+   "hidden": 128,
+   "batch": 64,
+   "gamma": 0.98,
+   "target_every": 250,
+   "eps_frac": 0.5
+  },
+  "default_config": {
+   "lr": 0.001,
+   "hidden": 64,
+   "batch": 64,
+   "gamma": 0.99,
+   "target_every": 250,
+   "eps_frac": 0.2
+  }
+ },
+ "sac_mountaincar": {
+  "algo": "sac",
+  "env": "MountainCarContinuous-v0",
+  "steps": 50000,
+  "trials": [
+   {
+    "config": {
+     "lr": 0.001,
+     "hidden": 64,
+     "gamma": 0.99,
+     "tau": 0.01,
+     "batch": 128,
+     "start_steps": 1000,
+     "target_entropy": -0.5
+    },
+    "tune_score": 0.0,
+    "tune_success": 0.0
+   },
+   {
+    "config": {
+     "lr": 0.0003,
+     "hidden": 128,
+     "gamma": 0.99,
+     "tau": 0.02,
+     "batch": 256,
+     "start_steps": 5000,
+     "target_entropy": -2.0
+    },
+    "tune_score": -0.01,
+    "tune_success": 0.0
+   },
+   {
+    "config": {
+     "lr": 0.001,
+     "hidden": 64,
+     "gamma": 0.995,
+     "tau": 0.01,
+     "batch": 128,
+     "start_steps": 1000,
+     "target_entropy": -0.5
+    },
+    "tune_score": 0.0,
+    "tune_success": 0.0
+   },
+   {
+    "config": {
+     "lr": 0.001,
+     "hidden": 256,
+     "gamma": 0.995,
+     "tau": 0.005,
+     "batch": 256,
+     "start_steps": 5000,
+     "target_entropy": -2.0
+    },
+    "tune_score": 0.0,
+    "tune_success": 0.0
+   },
+   {
+    "config": {
+     "lr": 0.0001,
+     "hidden": 128,
+     "gamma": 0.995,
+     "tau": 0.02,
+     "batch": 256,
+     "start_steps": 1000,
+     "target_entropy": -1.0
+    },
+    "tune_score": -0.005,
+    "tune_success": 0.0
+   },
+   {
+    "config": {
+     "lr": 0.0003,
+     "hidden": 64,
+     "gamma": 0.99,
+     "tau": 0.005,
+     "batch": 128,
+     "start_steps": 5000,
+     "target_entropy": -1.0
+    },
+    "tune_score": 0.0,
+    "tune_success": 0.0
+   },
+   {
+    "config": {
+     "lr": 0.0001,
+     "hidden": 128,
+     "gamma": 0.99,
+     "tau": 0.01,
+     "batch": 256,
+     "start_steps": 1000,
+     "target_entropy": -1.0
+    },
+    "tune_score": -0.02,
+    "tune_success": 0.0
+   },
+   {
+    "config": {
+     "lr": 0.0003,
+     "hidden": 256,
+     "gamma": 0.99,
+     "tau": 0.005,
+     "batch": 128,
+     "start_steps": 1000,
+     "target_entropy": -1.0
+    },
+    "tune_score": 0.0,
+    "tune_success": 0.0
+   },
+   {
+    "config": {
+     "lr": 0.0001,
+     "hidden": 128,
+     "gamma": 0.995,
+     "tau": 0.005,
+     "batch": 256,
+     "start_steps": 1000,
+     "target_entropy": -2.0
+    },
+    "tune_score": -0.25,
+    "tune_success": 0.0
+   },
+   {
+    "config": {
+     "lr": 0.001,
+     "hidden": 256,
+     "gamma": 0.995,
+     "tau": 0.01,
+     "batch": 256,
+     "start_steps": 1000,
+     "target_entropy": -1.0
+    },
+    "tune_score": 0.0,
+    "tune_success": 0.0
+   },
+   {
+    "config": {
+     "lr": 0.0003,
+     "hidden": 256,
+     "gamma": 0.995,
+     "tau": 0.01,
+     "batch": 256,
+     "start_steps": 1000,
+     "target_entropy": -1.0
+    },
+    "tune_score": -0.01,
+    "tune_success": 0.0
+   },
+   {
+    "config": {
+     "lr": 0.001,
+     "hidden": 64,
+     "gamma": 0.99,
+     "tau": 0.01,
+     "batch": 256,
+     "start_steps": 1000,
+     "target_entropy": -0.5
+    },
+    "tune_score": 0.0,
+    "tune_success": 0.0
+   }
+  ],
+  "final": {
+   "best": {
+    "303": {
+     "test_mean": -0.0,
+     "success_pct": 0.0
+    },
+    "42": {
+     "test_mean": -0.01,
+     "success_pct": 0.0
+    },
+    "101": {
+     "test_mean": -0.0,
+     "success_pct": 0.0
+    },
+    "404": {
+     "test_mean": -0.0,
+     "success_pct": 0.0
+    },
+    "202": {
+     "test_mean": -0.0,
+     "success_pct": 0.0
+    }
+   },
+   "default": {
+    "42": {
+     "test_mean": -0.01,
+     "success_pct": 0.0
+    },
+    "404": {
+     "test_mean": -0.01,
+     "success_pct": 0.0
+    },
+    "101": {
+     "test_mean": -0.0,
+     "success_pct": 0.0
+    },
+    "202": {
+     "test_mean": -0.0,
+     "success_pct": 0.0
+    },
+    "303": {
+     "test_mean": -0.0,
+     "success_pct": 0.0
+    }
+   }
+  },
+  "best_config": {
+   "lr": 0.001,
+   "hidden": 64,
+   "gamma": 0.99,
+   "tau": 0.01,
+   "batch": 128,
+   "start_steps": 1000,
+   "target_entropy": -0.5
+  },
+  "default_config": {
+   "lr": 0.0003,
+   "hidden": 64,
+   "gamma": 0.99,
+   "tau": 0.005,
+   "batch": 256,
+   "start_steps": 1000,
+   "target_entropy": -1.0
+  }
+ },
+ "td3_mountaincar": {
+  "algo": "td3",
+  "env": "MountainCarContinuous-v0",
+  "steps": 50000,
+  "trials": [
+   {
+    "config": {
+     "lr": 0.001,
+     "hidden": 64,
+     "gamma": 0.99,
+     "tau": 0.01,
+     "batch": 128,
+     "expl_noise": 0.3,
+     "start_steps": 1000
+    },
+    "tune_score": -0.085,
+    "tune_success": 0.0
+   },
+   {
+    "config": {
+     "lr": 0.0003,
+     "hidden": 128,
+     "gamma": 0.99,
+     "tau": 0.02,
+     "batch": 256,
+     "expl_noise": 0.5,
+     "start_steps": 5000
+    },
+    "tune_score": -0.02,
+    "tune_success": 0.0
+   },
+   {
+    "config": {
+     "lr": 0.001,
+     "hidden": 64,
+     "gamma": 0.995,
+     "tau": 0.01,
+     "batch": 128,
+     "expl_noise": 0.1,
+     "start_steps": 1000
+    },
+    "tune_score": -0.03,
+    "tune_success": 0.0
+   },
+   {
+    "config": {
+     "lr": 0.001,
+     "hidden": 256,
+     "gamma": 0.995,
+     "tau": 0.005,
+     "batch": 256,
+     "expl_noise": 0.3,
+     "start_steps": 5000
+    },
+    "tune_score": -0.065,
+    "tune_success": 0.0
+   },
+   {
+    "config": {
+     "lr": 0.0001,
+     "hidden": 128,
+     "gamma": 0.995,
+     "tau": 0.02,
+     "batch": 256,
+     "expl_noise": 0.3,
+     "start_steps": 1000
+    },
+    "tune_score": -0.09999999999999999,
+    "tune_success": 0.0
+   },
+   {
+    "config": {
+     "lr": 0.0003,
+     "hidden": 64,
+     "gamma": 0.99,
+     "tau": 0.005,
+     "batch": 128,
+     "expl_noise": 0.5,
+     "start_steps": 5000
+    },
+    "tune_score": -0.025,
+    "tune_success": 0.0
+   },
+   {
+    "config": {
+     "lr": 0.0001,
+     "hidden": 128,
+     "gamma": 0.99,
+     "tau": 0.01,
+     "batch": 256,
+     "expl_noise": 0.1,
+     "start_steps": 1000
+    },
+    "tune_score": -0.015,
+    "tune_success": 0.0
+   },
+   {
+    "config": {
+     "lr": 0.0003,
+     "hidden": 256,
+     "gamma": 0.99,
+     "tau": 0.005,
+     "batch": 128,
+     "expl_noise": 0.3,
+     "start_steps": 5000
+    },
+    "tune_score": -0.045,
+    "tune_success": 0.0
+   },
+   {
+    "config": {
+     "lr": 0.0001,
+     "hidden": 128,
+     "gamma": 0.995,
+     "tau": 0.005,
+     "batch": 256,
+     "expl_noise": 0.1,
+     "start_steps": 5000
+    },
+    "tune_score": -0.055,
+    "tune_success": 0.0
+   },
+   {
+    "config": {
+     "lr": 0.001,
+     "hidden": 256,
+     "gamma": 0.995,
+     "tau": 0.01,
+     "batch": 256,
+     "expl_noise": 0.1,
+     "start_steps": 1000
+    },
+    "tune_score": -0.015,
+    "tune_success": 0.0
+   },
+   {
+    "config": {
+     "lr": 0.0003,
+     "hidden": 256,
+     "gamma": 0.995,
+     "tau": 0.01,
+     "batch": 256,
+     "expl_noise": 0.3,
+     "start_steps": 1000
+    },
+    "tune_score": -0.03,
+    "tune_success": 0.0
+   },
+   {
+    "config": {
+     "lr": 0.001,
+     "hidden": 64,
+     "gamma": 0.99,
+     "tau": 0.01,
+     "batch": 256,
+     "expl_noise": 0.3,
+     "start_steps": 1000
+    },
+    "tune_score": -0.085,
+    "tune_success": 0.0
+   }
+  ],
+  "final": {
+   "best": {
+    "42": {
+     "test_mean": -0.03,
+     "success_pct": 0.0
+    },
+    "202": {
+     "test_mean": -0.12,
+     "success_pct": 0.0
+    },
+    "404": {
+     "test_mean": -0.02,
+     "success_pct": 0.0
+    },
+    "101": {
+     "test_mean": -0.07,
+     "success_pct": 0.0
+    },
+    "303": {
+     "test_mean": -0.02,
+     "success_pct": 0.0
+    }
+   },
+   "default": {
+    "42": {
+     "test_mean": -0.08,
+     "success_pct": 0.0
+    },
+    "101": {
+     "test_mean": -0.01,
+     "success_pct": 0.0
+    },
+    "202": {
+     "test_mean": -0.02,
+     "success_pct": 0.0
+    },
+    "303": {
+     "test_mean": -0.03,
+     "success_pct": 0.0
+    },
+    "404": {
+     "test_mean": -0.01,
+     "success_pct": 0.0
+    }
+   }
+  },
+  "best_config": {
+   "lr": 0.0001,
+   "hidden": 128,
+   "gamma": 0.99,
+   "tau": 0.01,
+   "batch": 256,
+   "expl_noise": 0.1,
+   "start_steps": 1000
+  },
+  "default_config": {
+   "lr": 0.0003,
+   "hidden": 64,
+   "gamma": 0.99,
+   "tau": 0.005,
+   "batch": 256,
+   "expl_noise": 0.1,
+   "start_steps": 1000
+  }
+ }
+}

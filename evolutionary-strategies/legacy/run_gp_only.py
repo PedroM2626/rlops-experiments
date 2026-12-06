@@ -3,7 +3,7 @@ Targeted runner for Family 2 (Genetic Programming: LinearGP + CartesianGP).
 Accelerated via pure JAX vectorized compilation (vmap + lax.scan).
 """
 import sys, os
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 os.environ.setdefault("JAX_PLATFORMS", "cpu")
 os.environ.setdefault("PYTHONIOENCODING", "utf-8")
 
@@ -17,7 +17,7 @@ from src.environments     import ENV_META
 from src.benchmark        import run_program_based
 from src.visualization    import plot_learning_curves, save_results_csv
 
-OUT_DIR = os.path.join(os.path.dirname(__file__), "results")
+OUT_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "results", "legacy")
 ENVS    = ["CartPole-v1", "Acrobot-v1", "Pendulum-v1", "MountainCarContinuous-v0"]
 
 def main():

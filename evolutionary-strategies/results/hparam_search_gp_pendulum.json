@@ -1,0 +1,446 @@
+{
+ "LinearGP": {
+  "trials": [
+   {
+    "config": {
+     "pop_size": 64,
+     "prog_len": 24,
+     "n_extra_regs": 4,
+     "mut_rate": 0.15,
+     "cx_prob": 0.7
+    },
+    "tune_score": -709.4553833007812,
+    "tune_success": 0.0
+   },
+   {
+    "config": {
+     "pop_size": 32,
+     "prog_len": 24,
+     "n_extra_regs": 8,
+     "mut_rate": 0.15,
+     "cx_prob": 0.7
+    },
+    "tune_score": -1189.9940185546875,
+    "tune_success": 0.0
+   },
+   {
+    "config": {
+     "pop_size": 64,
+     "prog_len": 96,
+     "n_extra_regs": 16,
+     "mut_rate": 0.3,
+     "cx_prob": 0.9
+    },
+    "tune_score": -951.3034973144531,
+    "tune_success": 0.0
+   },
+   {
+    "config": {
+     "pop_size": 16,
+     "prog_len": 96,
+     "n_extra_regs": 8,
+     "mut_rate": 0.05,
+     "cx_prob": 0.3
+    },
+    "tune_score": -1189.9940185546875,
+    "tune_success": 0.0
+   },
+   {
+    "config": {
+     "pop_size": 16,
+     "prog_len": 96,
+     "n_extra_regs": 16,
+     "mut_rate": 0.3,
+     "cx_prob": 0.3
+    },
+    "tune_score": -1189.9940185546875,
+    "tune_success": 0.0
+   },
+   {
+    "config": {
+     "pop_size": 32,
+     "prog_len": 48,
+     "n_extra_regs": 16,
+     "mut_rate": 0.05,
+     "cx_prob": 0.7
+    },
+    "tune_score": -880.5360717773438,
+    "tune_success": 0.0
+   },
+   {
+    "config": {
+     "pop_size": 32,
+     "prog_len": 96,
+     "n_extra_regs": 8,
+     "mut_rate": 0.15,
+     "cx_prob": 0.7
+    },
+    "tune_score": -1189.9940185546875,
+    "tune_success": 0.0
+   },
+   {
+    "config": {
+     "pop_size": 32,
+     "prog_len": 24,
+     "n_extra_regs": 4,
+     "mut_rate": 0.05,
+     "cx_prob": 0.3
+    },
+    "tune_score": -1084.1895141601562,
+    "tune_success": 0.0
+   },
+   {
+    "config": {
+     "pop_size": 64,
+     "prog_len": 48,
+     "n_extra_regs": 4,
+     "mut_rate": 0.15,
+     "cx_prob": 0.3
+    },
+    "tune_score": -1185.2667846679688,
+    "tune_success": 0.0
+   },
+   {
+    "config": {
+     "pop_size": 32,
+     "prog_len": 96,
+     "n_extra_regs": 4,
+     "mut_rate": 0.15,
+     "cx_prob": 0.7
+    },
+    "tune_score": -1189.9940185546875,
+    "tune_success": 0.0
+   },
+   {
+    "config": {
+     "pop_size": 64,
+     "prog_len": 48,
+     "n_extra_regs": 4,
+     "mut_rate": 0.05,
+     "cx_prob": 0.7
+    },
+    "tune_score": -836.8389434814453,
+    "tune_success": 2.0
+   },
+   {
+    "config": {
+     "pop_size": 32,
+     "prog_len": 24,
+     "n_extra_regs": 8,
+     "mut_rate": 0.15,
+     "cx_prob": 0.3
+    },
+    "tune_score": -1189.9940185546875,
+    "tune_success": 0.0
+   }
+  ],
+  "final": {
+   "best": {
+    "42": {
+     "test_mean": -1247.9029541015625,
+     "success_pct": 0.0
+    },
+    "101": {
+     "test_mean": -1247.9029541015625,
+     "success_pct": 0.0
+    },
+    "202": {
+     "test_mean": -1247.9029541015625,
+     "success_pct": 0.0
+    },
+    "303": {
+     "test_mean": -1247.9029541015625,
+     "success_pct": 0.0
+    },
+    "404": {
+     "test_mean": -1247.9029541015625,
+     "success_pct": 0.0
+    },
+    "505": {
+     "test_mean": -1247.9029541015625,
+     "success_pct": 0.0
+    },
+    "606": {
+     "test_mean": -1247.9029541015625,
+     "success_pct": 0.0
+    },
+    "707": {
+     "test_mean": -1247.9029541015625,
+     "success_pct": 0.0
+    },
+    "808": {
+     "test_mean": -718.4520263671875,
+     "success_pct": 0.0
+    },
+    "909": {
+     "test_mean": -1247.9029541015625,
+     "success_pct": 0.0
+    }
+   },
+   "default": {
+    "42": {
+     "test_mean": -1247.9029541015625,
+     "success_pct": 0.0
+    },
+    "101": {
+     "test_mean": -1247.9029541015625,
+     "success_pct": 0.0
+    },
+    "202": {
+     "test_mean": -1247.9029541015625,
+     "success_pct": 0.0
+    },
+    "303": {
+     "test_mean": -1247.9029541015625,
+     "success_pct": 0.0
+    },
+    "404": {
+     "test_mean": -1247.9029541015625,
+     "success_pct": 0.0
+    },
+    "505": {
+     "test_mean": -1247.9029541015625,
+     "success_pct": 0.0
+    },
+    "606": {
+     "test_mean": -1247.9029541015625,
+     "success_pct": 0.0
+    },
+    "707": {
+     "test_mean": -659.7468872070312,
+     "success_pct": 0.0
+    },
+    "808": {
+     "test_mean": -1247.9029541015625,
+     "success_pct": 0.0
+    },
+    "909": {
+     "test_mean": -1247.9029541015625,
+     "success_pct": 0.0
+    }
+   }
+  },
+  "best_config": {
+   "pop_size": 64,
+   "prog_len": 24,
+   "n_extra_regs": 4,
+   "mut_rate": 0.15,
+   "cx_prob": 0.7
+  },
+  "default_config": {
+   "pop_size": 16,
+   "prog_len": 48,
+   "n_extra_regs": 8,
+   "mut_rate": 0.15,
+   "cx_prob": 0.7
+  }
+ },
+ "CartesianGP": {
+  "trials": [
+   {
+    "config": {
+     "pop_size": 32,
+     "n_cols": 20,
+     "mut_rate": 0.02
+    },
+    "tune_score": -1080.9492797851562,
+    "tune_success": 0.0
+   },
+   {
+    "config": {
+     "pop_size": 16,
+     "n_cols": 30,
+     "mut_rate": 0.05
+    },
+    "tune_score": -1180.0224609375,
+    "tune_success": 0.0
+   },
+   {
+    "config": {
+     "pop_size": 8,
+     "n_cols": 30,
+     "mut_rate": 0.1
+    },
+    "tune_score": -1021.6044921875,
+    "tune_success": 0.0
+   },
+   {
+    "config": {
+     "pop_size": 16,
+     "n_cols": 50,
+     "mut_rate": 0.2
+    },
+    "tune_score": -742.0144958496094,
+    "tune_success": 0.0
+   },
+   {
+    "config": {
+     "pop_size": 32,
+     "n_cols": 50,
+     "mut_rate": 0.1
+    },
+    "tune_score": -1047.8617553710938,
+    "tune_success": 0.0
+   },
+   {
+    "config": {
+     "pop_size": 8,
+     "n_cols": 50,
+     "mut_rate": 0.1
+    },
+    "tune_score": -1051.9767456054688,
+    "tune_success": 0.0
+   },
+   {
+    "config": {
+     "pop_size": 8,
+     "n_cols": 20,
+     "mut_rate": 0.02
+    },
+    "tune_score": -1180.0224609375,
+    "tune_success": 0.0
+   },
+   {
+    "config": {
+     "pop_size": 32,
+     "n_cols": 50,
+     "mut_rate": 0.2
+    },
+    "tune_score": -672.7572631835938,
+    "tune_success": 0.0
+   },
+   {
+    "config": {
+     "pop_size": 8,
+     "n_cols": 30,
+     "mut_rate": 0.1
+    },
+    "tune_score": -1021.6044921875,
+    "tune_success": 0.0
+   },
+   {
+    "config": {
+     "pop_size": 32,
+     "n_cols": 20,
+     "mut_rate": 0.1
+    },
+    "tune_score": -874.0919494628906,
+    "tune_success": 0.0
+   },
+   {
+    "config": {
+     "pop_size": 16,
+     "n_cols": 50,
+     "mut_rate": 0.1
+    },
+    "tune_score": -816.9059906005859,
+    "tune_success": 4.5
+   },
+   {
+    "config": {
+     "pop_size": 16,
+     "n_cols": 30,
+     "mut_rate": 0.05
+    },
+    "tune_score": -1180.0224609375,
+    "tune_success": 0.0
+   }
+  ],
+  "final": {
+   "best": {
+    "42": {
+     "test_mean": -971.589599609375,
+     "success_pct": 0.0
+    },
+    "101": {
+     "test_mean": -925.2645874023438,
+     "success_pct": 0.0
+    },
+    "202": {
+     "test_mean": -927.8460083007812,
+     "success_pct": 0.0
+    },
+    "303": {
+     "test_mean": -899.5814819335938,
+     "success_pct": 0.0
+    },
+    "404": {
+     "test_mean": -640.2862548828125,
+     "success_pct": 0.0
+    },
+    "505": {
+     "test_mean": -590.3426513671875,
+     "success_pct": 0.0
+    },
+    "606": {
+     "test_mean": -526.28076171875,
+     "success_pct": 0.0
+    },
+    "707": {
+     "test_mean": -1154.2161865234375,
+     "success_pct": 0.0
+    },
+    "808": {
+     "test_mean": -718.455322265625,
+     "success_pct": 0.0
+    },
+    "909": {
+     "test_mean": -621.5405883789062,
+     "success_pct": 18.0
+    }
+   },
+   "default": {
+    "42": {
+     "test_mean": -852.6148681640625,
+     "success_pct": 0.0
+    },
+    "101": {
+     "test_mean": -597.924072265625,
+     "success_pct": 0.0
+    },
+    "202": {
+     "test_mean": -1231.08349609375,
+     "success_pct": 0.0
+    },
+    "303": {
+     "test_mean": -1221.846923828125,
+     "success_pct": 0.0
+    },
+    "404": {
+     "test_mean": -1029.4476318359375,
+     "success_pct": 0.0
+    },
+    "505": {
+     "test_mean": -1247.9029541015625,
+     "success_pct": 0.0
+    },
+    "606": {
+     "test_mean": -1221.846923828125,
+     "success_pct": 0.0
+    },
+    "707": {
+     "test_mean": -1247.9029541015625,
+     "success_pct": 0.0
+    },
+    "808": {
+     "test_mean": -1222.5802001953125,
+     "success_pct": 0.0
+    },
+    "909": {
+     "test_mean": -1106.3349609375,
+     "success_pct": 0.0
+    }
+   }
+  },
+  "best_config": {
+   "pop_size": 32,
+   "n_cols": 50,
+   "mut_rate": 0.2
+  },
+  "default_config": {
+   "pop_size": 8,
+   "n_cols": 30,
+   "mut_rate": 0.05
+  }
+ }
+}

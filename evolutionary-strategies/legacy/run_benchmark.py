@@ -14,7 +14,7 @@ Usage:
 """
 import sys
 import os
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 if hasattr(sys.stderr, "reconfigure"):
@@ -38,7 +38,7 @@ from src.benchmark       import run_param_based_v2, run_program_based
 from src.visualization   import (plot_learning_curves, plot_family_comparison,
                                   plot_time_profile, save_results_csv)
 
-OUT_DIR = os.path.join(os.path.dirname(__file__), "results")
+OUT_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "results", "legacy")
 
 
 def build_algorithms(obs_dim: int, act_dim: int, quick: bool):

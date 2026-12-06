@@ -27,7 +27,7 @@ The repository focuses strictly on mathematically grounded, reproducible benchma
 ### 1. [`ppo-empirical-studies`](ppo-empirical-studies/README.md)
 * **Objective**: Investigate variance, reproducibility, and mechanical attribution across PPO implementations and runtime stacks.
 * **Phase 1: Multi-Library Ecosystem Benchmark** ([`01_ecosystem_benchmark`](ppo-empirical-studies/01_ecosystem_benchmark/README.md)):
-  - Evaluates 7 distinct implementations: `cleanrl_original`, `cleanrl_style_pytorch`, `stable_baselines3`, `stable_baselines3_zoo`, `jax_pure`, `rllib`, `torchrl`, `tianshou`.
+  - Evaluates 7 distinct PPO libraries/implementations across 8 configurations (`cleanrl_original`, `cleanrl_style_pytorch`, `stable_baselines3`, `stable_baselines3_zoo`, `jax_pure`, `rllib`, `torchrl`, `tianshou`).
   - 10 seeds per configuration, formal hypothesis testing (Mann-Whitney U, Levene's variance homogeneity, Bonferroni corrections across 12 sequential empirical parts).
 * **Phase 2: Factorial Attribution & Advantage Mechanics** ([`02_factorial_attribution`](ppo-empirical-studies/02_factorial_attribution/README.md)):
   - $2 \times 2$ factorial matrix (SB3 vs. CleanRL specification $\times$ PyTorch vs. JAX runtime).
@@ -39,7 +39,7 @@ The repository focuses strictly on mathematically grounded, reproducible benchma
   - **Family 1: Direct Solutions** (Direct Representation): Simple Genetic Algorithm (SimpleGA), Differential Evolution (DE), OpenAI Evolution Strategy (OpenAI-ES).
   - **Family 2: Symbolic Programs** (Genetic Programming): Linear Genetic Programming (LinearGP), Cartesian Genetic Programming (CartesianGP).
   - **Family 3: Probabilistic Models** (Estimation of Distribution Algorithms - EDA): Covariance Matrix Adaptation Evolution Strategy (CMA-ES), Population-Based Incremental Learning (PBIL).
-* **Speedup & Evaluation**: Vectorized rollouts via JAX `vmap` and `jit` over `gymnax` environments (`CartPole-v1`, `Pendulum-v1`, `Acrobot-v1`, `MountainCar-v0`, `MountainCarContinuous-v0`). Includes a 100-episode out-of-sample evaluation protocol to measure the generalization gap.
+* **Speedup, Baselines & Evaluation**: Vectorized rollouts via JAX `vmap` and `jit` over 4 `gymnax` environments (`CartPole-v1`, `Pendulum-v1`, `Acrobot-v1`, `MountainCarContinuous-v0`). Includes a 100-episode out-of-sample generalization protocol, multi-seed variance decomposition ($S=10$/$S=20$), $N \times G$ causal ablations, equal-effort hyperparameter search, and JAX-native TD baselines (`SAC`, `TD3`, `Double DQN`).
 
 ### 3. [`smw-evolutionary-agent`](smw-evolutionary-agent/README.md)
 * **Objective**: Compare topological neural network neuroevolution (NEAT) against symbolic tree genetic programming (GP) navigating *Super Mario World* (Yoshi's Island 1).
@@ -100,21 +100,29 @@ The repository focuses strictly on mathematically grounded, reproducible benchma
 │       │   ├── analyze.py, run_probe.sh, README.md, data/
 │       └── results/              # Committed tables (.csv, .md), curves (.npz), plots (.png)
 │
-├── evolutionary-strategies/      # 3 Evolutionary families benchmarked with JAX
+├── evolutionary-strategies/      # 3 Evolutionary families + JAX RL baselines
 │   ├── src/
-│   │   ├── environments.py       # gymnax environment wrappers and JAX rollouts
+│   │   ├── environments.py       # gymnax 1.0.0 wrappers and vectorized JAX rollouts
 │   │   ├── family1_direct.py     # SimpleGA, Differential Evolution, OpenAI-ES
 │   │   ├── family2_programs.py   # LinearGP, CartesianGP
 │   │   ├── family3_eda.py        # CMA-ES, PBIL
-│   │   ├── benchmark.py          # JAX-accelerated training loops
+│   │   ├── benchmark.py          # JAX-accelerated ask/tell training loops
 │   │   ├── evaluation.py         # 100-episode out-of-sample validation engine
 │   │   └── visualization.py      # Curve and family comparison renderers
-│   ├── run_benchmark.py          # Benchmark driver across 5 control tasks
-│   ├── run_gp_only.py            # Targeted GP evaluation script
-│   ├── run_validation_100.py     # 100-episode out-of-sample validation runner
+│   ├── rl_baselines.py           # Plain JAX SAC, TD3, and Double DQN baselines
+│   ├── run_validation_100.py     # Seed-42 training + 100-episode out-of-sample validation
+│   ├── run_multiseed_study.py    # S=10 multi-seed aleatoric vs. epistemic variance study
+│   ├── run_causal_ablation.py    # N (rollouts) vs. G (generations) causal ablations
+│   ├── run_hparam_search.py      # Equal-effort random hyperparameter search (Pendulum-v1)
+│   ├── run_rl_baselines.py       # CLI for SAC, TD3, and Double DQN baselines & ablations
+│   ├── run_pendulum_*.py         # Budget, equal-budget, popsize, and per-angle analyses
+│   ├── diagnose_linear_gp_pendulum.py # LinearGP degeneracy diagnosis
+│   ├── run_mean_vs_best_eval.py  # Best sampled individual vs. distribution mean evaluation
+│   ├── generate_readme_tables.py # Auto-generates README data tables from results/
 │   ├── generate_final_plots.py   # Publication figures generator
-│   ├── requirements.txt          # Python dependencies (jax, numpy, scipy, matplotlib)
-│   └── results/                  # Committed training curves, logs, and validation summaries
+│   ├── legacy/                   # Earlier standalone runners (run_benchmark.py, run_gp_only.py)
+│   ├── requirements.txt          # Python dependencies (jax, gymnax, optax, flax, scipy)
+│   └── results/                  # Committed training curves, logs, JSONs, and figures
 │
 ├── smw-evolutionary-agent/       # NEAT vs. GP on Super Mario World (BizHawk)
 │   ├── env_config.py             # Cross-platform environment resolution (Windows/Linux/macOS)
@@ -205,16 +213,20 @@ python probe_gae/analyze.py
 ### 3. `evolutionary-strategies`
 From inside `evolutionary-strategies/`:
 ```bash
-# Run benchmark across all 3 evolutionary families (all vectorized in pure JAX)
-python run_benchmark.py --quick
-
-# Run Family 2 (LinearGP & CartesianGP) targeted benchmark in pure JAX
-python run_gp_only.py
-
-# Run 100-episode out-of-sample generalization validation
+# Run seed-42 training and 100-episode out-of-sample generalization validation
 python run_validation_100.py
 
-# Regenerate publication figures from committed JSONs
+# Run S=10 multi-seed variance decomposition study
+python run_multiseed_study.py
+
+# Run causal N x G ablation (CartPole-v1, Acrobot-v1, MountainCarContinuous-v0)
+python run_causal_ablation.py
+
+# Run JAX RL baselines (SAC, TD3, Double DQN)
+python run_rl_baselines.py --algo sac --env Pendulum-v1 --steps 30000 --eval-at 30000
+
+# Regenerate README tables and publication figures from committed JSONs
+python generate_readme_tables.py
 python generate_final_plots.py
 ```
 

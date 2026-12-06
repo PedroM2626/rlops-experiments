@@ -306,6 +306,18 @@ Unlike NEAT's neural black box, the policy evolved by GP for each SNES controlle
 2. **Sample efficiency and homogeneity:** GP converged with 35% fewer fitness evaluations (880 versus 1,362), lowering the standard deviation from 23.3 to 3.9 and the average tree size from 92.6 to 45.0 nodes through parsimony pressure (combating *code bloat*).
 3. **Interpretability:** GP reached its central goal of algorithmic transparency, making it possible to verify exactly which spatial correlations trigger each action button.
 
+### 4. Multi-Seed Statistical Verification ($N=5$ Independent Seeds, 180s/run)
+
+To test whether the single-run tie at `145.0` was a seed artifact, the paired protocol of [`docs/comparison.md`](docs/comparison.md) was executed across 5 independent RNG seeds (`42, 101, 202, 303, 404`) via [`run_multiseed_smw.py`](run_multiseed_smw.py) (with deterministic seeding injected into `MarIO.lua` and `MarIO_GP.lua` via `smw_seed.txt`). Full per-seed table in [`docs/multiseed_smw_summary.md`](docs/multiseed_smw_summary.md):
+
+| Metric ($N=5$, 180s/run) | NEAT (`MarIO.lua`) | GP (`MarIO_GP.lua`) | Hypothesis Test |
+| :--- | :---: | :---: | :--- |
+| **Max Fitness (Mean ± SD)** | `145.00 ± 0.00` | `145.00 ± 0.00` | Wilcoxon $p = 1.0000$, MWU $p = 1.0000$ |
+| **Normalized AUC (Mean ± SD)** | `134.44 ± 1.97` | `139.87 ± 6.00` | Wilcoxon $W = 1.0, p = 0.1250$ (n.s.) |
+| **Best GP Tree Size (nodes)** | — | `19 – 38` (mean `28.6`) | — |
+
+**Conclusion & Scope Limitation**: Across all 5 independent seeds, both paradigms hit the exact same `145.0` local barrier within 180s. GP achieved higher normalized AUC in 4/5 seeds (`139.87` vs. `134.44`), but the difference is not statistically significant at $\alpha = 0.05$ ($p = 0.1250$). Testing level completion and cross-level generalization (Hypotheses 1–2) requires substantially longer emulation budgets (hours per seed).
+
 ---
 
 ## Metrics and Evaluation

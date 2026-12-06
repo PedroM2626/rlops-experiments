@@ -1,0 +1,156 @@
+Gen 0 | MaxF=115.0 MeanF=97.2 StdF=22.2 MeanSize=79.3 BestSize=21
+--- BEST SYMBOLIC POLICY (GEN 0 | Fitness 115) ---
+  A: tile(-32,16)
+  B: tile(-80,16)
+  X: MUL(LT(tile(-64,96), tile(48,-64)), NOT(tile(-16,48)))
+  Y: GT(GT(spr(-96,-16), tile(-96,96)), MAX(tile(32,96), tile(-48,-80)))
+  Up: spr(48,32)
+  Down: spr(16,48)
+  Left: tile(64,-64)
+  Right: LT(tile(96,-48), tile(-16,-32))
+------------------------------------------------------------------------
+
+Gen 1 | MaxF=114.5 MeanF=113.3 StdF=4.5 MeanSize=34.9 BestSize=21
+--- BEST SYMBOLIC POLICY (GEN 1 | Fitness 114) ---
+  A: tile(-32,16)
+  B: tile(-80,16)
+  X: MUL(LT(tile(-64,96), tile(48,-64)), NOT(tile(-16,48)))
+  Y: GT(GT(spr(-96,-16), tile(-96,96)), MAX(tile(32,96), tile(-48,-80)))
+  Up: spr(48,32)
+  Down: spr(16,48)
+  Left: tile(64,-64)
+  Right: LT(tile(96,-48), tile(-16,-32))
+------------------------------------------------------------------------
+
+Gen 2 | MaxF=127.0 MeanF=114.7 StdF=2.1 MeanSize=28.3 BestSize=23
+--- BEST SYMBOLIC POLICY (GEN 2 | Fitness 127) ---
+  A: tile(-48,48)
+  B: tile(-80,16)
+  X: MUL(LT(tile(-64,96), tile(48,-64)), NOT(tile(-16,48)))
+  Y: GT(GT(spr(-96,-16), tile(-96,96)), MAX(tile(32,96), tile(-48,-80)))
+  Up: spr(48,32)
+  Down: spr(16,48)
+  Left: tile(64,-64)
+  Right: LT(GT(spr(-48,96), spr(80,96)), tile(-16,-32))
+------------------------------------------------------------------------
+
+Gen 3 | MaxF=145.0 MeanF=116.9 StdF=6.6 MeanSize=28.6 BestSize=19
+--- BEST SYMBOLIC POLICY (GEN 3 | Fitness 145) ---
+  A: tile(-32,16)
+  B: GT(spr(32,48), spr(0,-48))
+  X: tile(-32,32)
+  Y: spr(-48,16)
+  Up: IF(spr(48,-80), spr(-96,-64), spr(32,-32))
+  Down: tile(16,96)
+  Left: spr(64,-32)
+  Right: MUL(OR(spr(16,64), tile(48,80)), LT(C_N1, spr(32,0)))
+------------------------------------------------------------------------
+
+Gen 4 | MaxF=145.0 MeanF=123.7 StdF=8.5 MeanSize=26.3 BestSize=19
+--- BEST SYMBOLIC POLICY (GEN 4 | Fitness 145) ---
+  A: tile(-32,16)
+  B: GT(spr(32,48), spr(0,-48))
+  X: tile(-32,32)
+  Y: spr(-48,16)
+  Up: IF(spr(48,-80), spr(-96,-64), spr(32,-32))
+  Down: tile(16,96)
+  Left: spr(64,-32)
+  Right: MUL(OR(spr(16,64), tile(48,80)), LT(C_N1, spr(32,0)))
+------------------------------------------------------------------------
+
+Gen 5 | MaxF=145.0 MeanF=131.2 StdF=8.9 MeanSize=23.4 BestSize=19
+--- BEST SYMBOLIC POLICY (GEN 5 | Fitness 145) ---
+  A: tile(-32,16)
+  B: GT(spr(32,48), spr(0,-48))
+  X: tile(-32,32)
+  Y: spr(-48,16)
+  Up: IF(spr(48,-80), spr(-96,-64), spr(32,-32))
+  Down: tile(16,96)
+  Left: spr(64,-32)
+  Right: MUL(OR(spr(16,64), tile(48,80)), LT(C_N1, spr(32,0)))
+------------------------------------------------------------------------
+
+Gen 6 | MaxF=145.0 MeanF=140.6 StdF=8.3 MeanSize=19.8 BestSize=19
+--- BEST SYMBOLIC POLICY (GEN 6 | Fitness 145) ---
+  A: tile(-32,16)
+  B: GT(spr(32,48), spr(0,-48))
+  X: tile(-32,32)
+  Y: spr(-48,16)
+  Up: IF(spr(48,-80), spr(-96,-64), spr(32,-32))
+  Down: tile(16,96)
+  Left: spr(64,-32)
+  Right: MUL(OR(spr(16,64), tile(48,80)), LT(C_N1, spr(32,0)))
+------------------------------------------------------------------------
+
+Gen 7 | MaxF=145.0 MeanF=143.5 StdF=6.6 MeanSize=19.2 BestSize=19
+--- BEST SYMBOLIC POLICY (GEN 7 | Fitness 145) ---
+  A: tile(-32,16)
+  B: GT(spr(32,48), spr(0,-48))
+  X: tile(-32,32)
+  Y: spr(-48,16)
+  Up: IF(spr(48,-80), spr(-96,-64), spr(32,-32))
+  Down: tile(16,96)
+  Left: spr(64,-32)
+  Right: MUL(OR(spr(16,64), tile(48,80)), LT(C_N1, spr(32,0)))
+------------------------------------------------------------------------
+
+Gen 8 | MaxF=145.0 MeanF=142.2 StdF=7.9 MeanSize=20.3 BestSize=19
+--- BEST SYMBOLIC POLICY (GEN 8 | Fitness 145) ---
+  A: tile(-32,16)
+  B: GT(spr(32,48), spr(0,-48))
+  X: tile(-32,32)
+  Y: spr(-48,16)
+  Up: IF(spr(48,-80), spr(-96,-64), spr(32,-32))
+  Down: tile(16,96)
+  Left: spr(64,-32)
+  Right: MUL(OR(spr(16,64), tile(48,80)), LT(C_N1, spr(32,0)))
+------------------------------------------------------------------------
+
+Gen 9 | MaxF=145.0 MeanF=144.9 StdF=0.9 MeanSize=20.5 BestSize=19
+--- BEST SYMBOLIC POLICY (GEN 9 | Fitness 145) ---
+  A: tile(-32,16)
+  B: GT(spr(32,48), spr(0,-48))
+  X: tile(-32,32)
+  Y: spr(-48,16)
+  Up: IF(spr(48,-80), spr(-96,-64), spr(32,-32))
+  Down: tile(16,96)
+  Left: spr(64,-32)
+  Right: MUL(OR(spr(16,64), tile(48,80)), LT(C_N1, spr(32,0)))
+------------------------------------------------------------------------
+
+Gen 10 | MaxF=145.0 MeanF=143.7 StdF=4.7 MeanSize=19.1 BestSize=19
+--- BEST SYMBOLIC POLICY (GEN 10 | Fitness 145) ---
+  A: tile(-32,16)
+  B: GT(spr(32,48), spr(0,-48))
+  X: tile(-32,32)
+  Y: spr(-48,16)
+  Up: IF(spr(48,-80), spr(-96,-64), spr(32,-32))
+  Down: tile(16,96)
+  Left: spr(64,-32)
+  Right: MUL(OR(spr(16,64), tile(48,80)), LT(C_N1, spr(32,0)))
+------------------------------------------------------------------------
+
+Gen 11 | MaxF=145.0 MeanF=144.2 StdF=4.8 MeanSize=19.6 BestSize=19
+--- BEST SYMBOLIC POLICY (GEN 11 | Fitness 145) ---
+  A: tile(-32,16)
+  B: GT(spr(32,48), spr(0,-48))
+  X: tile(-32,32)
+  Y: spr(-48,16)
+  Up: IF(spr(48,-80), spr(-96,-64), spr(32,-32))
+  Down: tile(16,96)
+  Left: spr(64,-32)
+  Right: MUL(OR(spr(16,64), tile(48,80)), LT(C_N1, spr(32,0)))
+------------------------------------------------------------------------
+
+Gen 12 | MaxF=145.0 MeanF=144.1 StdF=3.9 MeanSize=19.9 BestSize=19
+--- BEST SYMBOLIC POLICY (GEN 12 | Fitness 145) ---
+  A: tile(-32,16)
+  B: GT(spr(32,48), spr(0,-48))
+  X: tile(-32,32)
+  Y: spr(-48,16)
+  Up: IF(spr(48,-80), spr(-96,-64), spr(32,-32))
+  Down: tile(16,96)
+  Left: spr(64,-32)
+  Right: MUL(OR(spr(16,64), tile(48,80)), LT(C_N1, spr(32,0)))
+------------------------------------------------------------------------
+

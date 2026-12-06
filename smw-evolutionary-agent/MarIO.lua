@@ -1,6 +1,15 @@
 -- MarI/O by SethBling
 -- Feel free to use this code, but please do not redistribute it.
 -- Intended for use with the BizHawk emulator and Super Mario World or Super Mario Bros. ROM.
+
+do
+    local sf = io.open("smw_seed.txt", "r")
+    if sf then
+        local s = tonumber(sf:read("*all"))
+        sf:close()
+        if s then math.randomseed(s) end
+    end
+end
  
 if gameinfo.getromname() == "Super Mario World (USA)" then
         Filename = "DP1.state"

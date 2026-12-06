@@ -182,6 +182,14 @@ Run under identical conditions on BizHawk 2.9.1 (Super Mario World USA, Yoshi's 
 2. **Sample efficiency and convergence:** GP with $N=40$ showed much faster population convergence ($\sigma = 3.9$ and $\bar{F} = 144.1$), reaching the plateau with fewer total evaluations (880 versus 1,362).
 3. **Interpretability:** clear superiority of GP, which allowed direct inspection of the decision rules in symbolic form (`Y: NOT(tile(48, -16))`).
 
+### 5.5 Multi-Seed Verification ($N=5$, Seeds `42, 101, 202, 303, 404`)
+
+Running the Section 5.3 protocol via `run_multiseed_smw.py` (180s per run, `speedmode(600)`) confirmed the single-seed plateau across all 5 independent seeds (full table in `docs/multiseed_smw_summary.md` and `docs/multiseed_smw_summary.json`):
+- **Max Fitness**: NEAT `145.00 ± 0.00` vs. GP `145.00 ± 0.00` (Wilcoxon $p = 1.0000$, Mann-Whitney U $p = 1.0000$).
+- **Normalized AUC**: NEAT `134.44 ± 1.97` vs. GP `139.87 ± 6.00` (GP higher in 4/5 seeds; Wilcoxon $W = 1.0, p = 0.1250$; Mann-Whitney $U = 5.0, p = 0.1508$ — not significant at $\alpha = 0.05$).
+- **GP Program Size**: 19 to 38 nodes (mean 28.6), confirming consistent bloat control across seeds.
+- **Implication**: Breaking past the `145.0` obstacle barrier to evaluate full level completion and cross-level transfer requires multi-hour budgets per seed.
+
 ## 6. Specific References
 
 ### On GP and Bloat

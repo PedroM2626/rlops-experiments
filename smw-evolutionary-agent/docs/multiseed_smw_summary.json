@@ -1,0 +1,122 @@
+{
+  "seeds": [
+    42,
+    101,
+    202,
+    303,
+    404
+  ],
+  "duration_seconds_per_run": 180,
+  "neat": {
+    "per_seed": {
+      "42": {
+        "n_evals": 585,
+        "n_gens": 3,
+        "max_fitness": 145.0,
+        "final_mean_fitness": 117.64444444444445,
+        "auc_norm": 132.24102564102563
+      },
+      "101": {
+        "n_evals": 718,
+        "n_gens": 4,
+        "max_fitness": 145.0,
+        "final_mean_fitness": 119.56880733944953,
+        "auc_norm": 132.4568245125348
+      },
+      "202": {
+        "n_evals": 759,
+        "n_gens": 4,
+        "max_fitness": 145.0,
+        "final_mean_fitness": 120.04575163398692,
+        "auc_norm": 135.50592885375494
+      },
+      "303": {
+        "n_evals": 735,
+        "n_gens": 4,
+        "max_fitness": 145.0,
+        "final_mean_fitness": 119.43359375,
+        "auc_norm": 135.35918367346937
+      },
+      "404": {
+        "n_evals": 729,
+        "n_gens": 4,
+        "max_fitness": 145.0,
+        "final_mean_fitness": 120.42276422764228,
+        "auc_norm": 136.62139917695472
+      }
+    },
+    "max_fitness_mean": 145.0,
+    "max_fitness_std": 0.0,
+    "max_fitness_median": 145.0,
+    "auc_mean": 134.43687237154788,
+    "auc_std": 1.9690117858503027
+  },
+  "gp": {
+    "per_seed": {
+      "42": {
+        "n_evals": 440,
+        "n_gens": 11,
+        "max_fitness": 145.0,
+        "final_mean_fitness": 129.7,
+        "auc_norm": 130.27272727272728,
+        "final_best_size": 29
+      },
+      "101": {
+        "n_evals": 520,
+        "n_gens": 13,
+        "max_fitness": 145.0,
+        "final_mean_fitness": 144.1,
+        "auc_norm": 139.0,
+        "final_best_size": 19
+      },
+      "202": {
+        "n_evals": 440,
+        "n_gens": 11,
+        "max_fitness": 145.0,
+        "final_mean_fitness": 143.8,
+        "auc_norm": 144.86363636363637,
+        "final_best_size": 37
+      },
+      "303": {
+        "n_evals": 440,
+        "n_gens": 11,
+        "max_fitness": 145.0,
+        "final_mean_fitness": 141.1,
+        "auc_norm": 145.0,
+        "final_best_size": 38
+      },
+      "404": {
+        "n_evals": 480,
+        "n_gens": 12,
+        "max_fitness": 145.0,
+        "final_mean_fitness": 143.6,
+        "auc_norm": 140.20833333333334,
+        "final_best_size": 20
+      }
+    },
+    "max_fitness_mean": 145.0,
+    "max_fitness_std": 0.0,
+    "max_fitness_median": 145.0,
+    "auc_mean": 139.8689393939394,
+    "auc_std": 6.004837877784516
+  },
+  "tests": {
+    "max_fitness_wilcoxon": {
+      "stat": 0.0,
+      "p_value": 1.0,
+      "note": "identical_or_nan"
+    },
+    "max_fitness_mannwhitney": {
+      "stat": 12.5,
+      "p_value": 1.0
+    },
+    "auc_wilcoxon": {
+      "stat": 1.0,
+      "p_value": 0.125
+    },
+    "auc_mannwhitney": {
+      "stat": 5.0,
+      "p_value": 0.15079365079365079
+    }
+  }
+}

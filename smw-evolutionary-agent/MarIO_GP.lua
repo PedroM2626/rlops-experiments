@@ -29,6 +29,14 @@
 -- ---------------------------------------------------------------------------
 -- 0. GAME DETECTION AND BUTTON CONFIGURATION
 -- ---------------------------------------------------------------------------
+do
+    local sf = io.open("smw_seed.txt", "r")
+    if sf then
+        local s = tonumber(sf:read("*all"))
+        sf:close()
+        if s then math.randomseed(s) end
+    end
+end
 if gameinfo.getromname() == "Super Mario World (USA)" then
     Filename = "DP1.state"
     ButtonNames = { "A", "B", "X", "Y", "Up", "Down", "Left", "Right" }

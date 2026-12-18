@@ -14,6 +14,12 @@ STUDY = ROOT / "ppo-empirical-studies" / "02_factorial_attribution"
 
 
 class Records(unittest.TestCase):
+    def test_python_sources(self):
+        files = subprocess.check_output(["git", "ls-files", "-z", "*.py"], cwd=ROOT)
+        for name in filter(None, files.decode().split(chr(0))):
+            with self.subTest(name=name):
+                compile((ROOT / name).read_bytes(), name, "exec")
+
     def test_records(self):
         files = subprocess.check_output(
             ["git", "ls-files", "-z", "*.json", "*.csv"], cwd=ROOT

@@ -1,6 +1,6 @@
 """Unified deterministic evaluation for all arms."""
-from functools import lru_cache
 from __future__ import annotations
+from functools import lru_cache
 import argparse
 import csv
 from pathlib import Path

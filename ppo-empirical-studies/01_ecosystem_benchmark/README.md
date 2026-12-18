@@ -1,5 +1,11 @@
 # PPO Benchmark: comparing PPO implementations against each other
 
+> **Scope of historical results.** Parts use different budgets and seed counts.
+> Part 12 compares evaluation episodes for one trained policy per configuration
+> (training seed 42). Its p-values describe the historical episode-level analysis.
+> They cannot establish a ranking across training seeds. Missing training
+> observations in RLlib JSON files are encoded as null.
+
 This project was born from a simple question — "is one library's PPO
 different from another's?" — and it turned into a multi-session investigation
 of reproducibility, statistical variance, and what really explains

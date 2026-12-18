@@ -215,6 +215,8 @@ def run(algo, env_name, seed, steps, hp=None, eval_at=(), test_seed=99999, verbo
         if (t + 1) in eval_at:
             rets = np.asarray(evaluate(net, jax.random.PRNGKey(test_seed)))
             m = compute_statistical_metrics(rets, f_train_best=float("nan"), env_name=env_name)
+            # TD has no selected evolutionary champion.
+            m["f_train_best"] = m["optimism_gap"] = None
             m["raw_returns"] = [float(x) for x in rets]
             evals[str(t + 1)] = m
             if verbose:

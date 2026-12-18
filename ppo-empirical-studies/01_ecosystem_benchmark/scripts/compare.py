@@ -58,11 +58,11 @@ for name, seed_runs in runs.items():
         if not r["rewards"]:
             continue
         xs = np.array([p[0] for p in r["rewards"]])
-        ys = np.array([p[1] for p in r["rewards"]])
+        ys = np.array([p[1] for p in r["rewards"]], dtype=float)
         interp_curves.append(np.interp(grid, xs, ys))
     interp_curves = np.array(interp_curves)
-    mean_curve = interp_curves.mean(axis=0)
-    std_curve = interp_curves.std(axis=0)
+    mean_curve = np.nanmean(interp_curves, axis=0)
+    std_curve = np.nanstd(interp_curves, axis=0)
 
     color = colors.get(name, None)
     ax.plot(grid, mean_curve, label=f"{labels.get(name, name)} (n={n_seeds})", color=color, linewidth=2)

@@ -33,7 +33,10 @@ def main(argv=None):
         if str(sd) in recs:
             continue
         recs[str(sd)] = run(a.algo, a.env, sd, a.steps, parse_hp(a.hp), ev)
-        json.dump(recs, open(a.out, "w"), indent=2)
+        payload = json.dumps(recs, indent=2, allow_nan=False)
+        with open(a.out + ".tmp", "w") as file:
+            file.write(payload)
+        os.replace(a.out + ".tmp", a.out)
 
 
 if __name__ == "__main__":

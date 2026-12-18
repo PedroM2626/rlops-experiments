@@ -79,7 +79,7 @@ def save_eval_result(name, train_elapsed_s, eval_returns, path=None):
         "eval_std": float(np.std(eval_returns)),
     }
     with open(f"{path}/{name}_seed{SEED}.json", "w") as f:
-        json.dump(out, f, indent=2)
+        json.dump(out, f, indent=2, allow_nan=False)
     print(f"[EVAL {name} seed={SEED} env={ENV_ID}] {len(eval_returns)} episodes | "
           f"mean={out['eval_mean']:.1f} std={out['eval_std']:.1f}")
     return out
@@ -89,7 +89,9 @@ def save_result(name, elapsed_s, rewards, path=None):
     """rewards: list of (timestep, mean_reward) collected during training."""
     import json
     import os
+    import math
 
+    rewards = [(step, value if math.isfinite(value) else None) for step, value in rewards]
     if path is None:
         path = f"{PROJECT_ROOT}/results/{RESULTS_SUBDIR}"
     os.makedirs(path, exist_ok=True)
@@ -102,6 +104,6 @@ def save_result(name, elapsed_s, rewards, path=None):
         "final_reward": rewards[-1][1] if rewards else None,
     }
     with open(f"{path}/{name}_seed{SEED}.json", "w") as f:
-        json.dump(out, f, indent=2)
+        json.dump(out, f, indent=2, allow_nan=False)
     print(f"[{name} seed={SEED} env={ENV_ID}] done in {elapsed_s:.1f}s | final mean reward: {out['final_reward']}")
     return out

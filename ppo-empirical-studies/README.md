@@ -204,52 +204,14 @@ Phase 2 established a rigorous $2 \times 2$ factorial experiment plus a bridge a
 - **MSE Scaling**: CleanRL applies a $0.5$ factor to value MSE; SB3 optimizes full MSE.
 - **Bootstrapping**: SB3 explicitly bootstraps value at time limits; CleanRL treats truncation as termination.
 
-### Empirical Planned Contrasts (LunarLander-v3, $n=10$ Seeds)
+### Paired contrasts and ablations
 
-All contrasts evaluated using 5,000 bootstrap resamples with 95% confidence intervals and Cliff's delta ($d$):
-
-| Planned Contrast | Comparison ($A - B$) | Bootstrap Mean Difference | 95% Confidence Interval | $p$-value | Cliff's $d$ | Interpretation |
-|---|---|---|---|---|---|---|
-| **Q1: Total Gap** | `sb3_torch` $-$ `cleanrl_torch` | $+27.09$ | $[-28.08, +79.45]$ | $0.3292$ | $+0.320$ | Macro gap observed |
-| **Q2: Stack Effect (SB3 Spec)** | `sb3_torch` $-$ `jax_sb3` | **$-6.94$** | $[-55.59, +40.97]$ | **$0.7912$** | $-0.020$ | **No stack effect** |
-| **Q3: Stack Effect (CleanRL Spec)** | `cleanrl_torch` $-$ `jax_cleanrl` | **$+15.71$** | $[-10.47, +41.72]$ | **$0.2460$** | $+0.320$ | **No stack effect** |
-| **Q4: Spec Bridge (PyTorch)** | `sb3_torch` $-$ `cleanrl_sb3mode_torch` | $-15.93$ | $[-59.58, +25.63]$ | $0.4748$ | $-0.120$ | Bridge matches SB3 |
-| **Q5: Spec Effect within JAX** | `jax_sb3` $-$ `jax_cleanrl` | **$+50.32$** | **$[+25.48, +78.07]$** | **$< 0.0001$** | **$+0.720$** | **Spec dominates!** |
-| **Q6: Bridge vs. JAX SB3** | `cleanrl_sb3mode_torch` $-$ `jax_sb3` | $+8.88$ | $[-13.07, +32.38]$ | $0.4744$ | $+0.160$ | Cross-engine agreement |
-
-> [!IMPORTANT]
-> **Scientific Finding: The Algorithmic Specification Dominates the Stack**
-> When the algorithmic specification is strictly held constant, changing the execution runtime from PyTorch to JAX yields no statistically significant difference ($p = 0.7912$ under SB3 spec; $p = 0.2460$ under CleanRL spec). 
-> Conversely, altering the algorithmic specification inside the *same* execution runtime (JAX) produces a statistically significant $+50.32$ point increase in return ($p < 0.0001$, large Cliff's effect size $d = 0.720$).
-
-### Single-Delta Ablations in JAX (`LunarLander-v3`, $n=10$ Seeds)
-
-To isolate which of the 4 specification deltas drove the $+50.32$ point shift, single-delta ablations were benchmarked against `jax_cleanrl` across all 10 seeds (`0..9`):
-
-| Ablation Arm | Delta Toggled from CleanRL | Contrast vs. `jax_cleanrl` | 95% Confidence Interval | $p$-value | Cliff's $d$ |
-|---|---|---|---|---|---|
-| `jax_abl_novclip` | Value loss clipping **disabled** | **$+31.74$** | **$[+7.95, +53.49]$** | **$0.0096$** | **$+0.520$** |
-| `jax_abl_noanneal` | LR annealing **disabled** (constant LR) | **$+22.99$** | **$[+8.30, +40.10]$** | **$0.0004$** | **$+0.300$** |
-| `jax_abl_fullmse` | MSE factor set to **$1.0$** (full MSE) | $-0.69$ | $[-23.55, +25.20]$ | $0.9192$ | $+0.020$ |
-| `jax_abl_tboot` | Timeout bootstrapping **enabled** | $-18.29$ | $[-40.21, +3.77]$ | $0.1028$ | $-0.300$ |
-
-**Conclusion**: Expanding from $n=5$ to $n=10$ seeds confirms that disabling value function loss clipping (`novclip`, $+31.74$, $\approx 63\%$ of the gap) and keeping a constant learning rate (`noanneal`, $+22.99$, $\approx 46\%$ of the gap) are the two statistically significant drivers on `LunarLander-v3`. Full MSE scaling has a null effect ($p = 0.9192$) and timeout bootstrapping is not statistically significant ($p = 0.1028$).
-
-### Non-Saturated Discriminative Regime: `CartPole-v1` at 50k Steps ($n=10$ Seeds)
-
-Because `CartPole-v1` saturates at the 500-point ceiling under the 500k-step budget, the full $2 \times 2$ factorial matrix plus bridge arm was also evaluated at 50,000 steps (`--timesteps-scale 0.1`, saved in `02_factorial_attribution/results_cartpole50k/`):
-
-| Arm (`CartPole-v1`, 50k steps) | Mean Return ($n=10$) | Std | Median |
-|---|---|---|---|
-| `jax_cleanrl` | **487.34** | 11.76 | 492.37 |
-| `cleanrl_torch` | 474.79 | 51.50 | 499.29 |
-| `sb3_torch` | 473.89 | 34.77 | 495.56 |
-| `cleanrl_sb3mode_torch` | 470.29 | 51.01 | 490.32 |
-| `jax_sb3` | 407.44 | 81.57 | 424.89 |
-
-In this pre-saturation regime, the within-JAX specification contrast **reverses sign** relative to `LunarLander-v3`: **Q5 (`jax_sb3 - jax_cleanrl`) $= -79.85$** (95% CI $[-129.47, -31.92]$, $p = 0.0012$, Cliff's $d = -0.550$), while `Q2` (`sb3_torch - jax_sb3`) $= +65.92$ ($p = 0.0092$) and `Q6` (`cleanrl_sb3mode_torch - jax_sb3`) $= +62.84$ ($p = 0.0024$). This demonstrates that the optimal PPO micro-specification is **environment- and horizon-dependent** rather than universally favoring SB3 over CleanRL.
-
----
+The [reanalysis and all tables](02_factorial_attribution/README.md#7-reanalysis-of-historical-runs)
+use paired sign flips with Holm adjustment and pointwise bootstrap intervals.
+On LunarLander, JAX SB3 exceeds JAX CleanRL by 50.17 points (adjusted p = 0.0352).
+No individual change passes Holm against CleanRL. The 50k CartPole estimate
+has the opposite sign but remains inconclusive. The historical GAE difference
+below limits comparisons with library SB3.
 
 ## 6. The GAE Episode-Boundary Indexing Probe (`probe_gae`)
 
@@ -350,6 +312,5 @@ python analyze.py
 ## 8. Summary of Scientific Guidelines for RL Practitioners
 
 1. **Never Report "PPO" Without the Micro-Specification**: Citing PPO without explicitly defining value function clipping, learning rate annealing, and weight initialization produces irreproducible claims.
-2. **Value Clipping is Harmful on Dense-Reward Control**: In `LunarLander-v3`, value function clipping consistently degraded mean return by over $40$ points.
-3. **The Framework Stack is Blameless**: Differences between PyTorch and JAX are statistically indistinguishable under identical specifications; software framework choice can be guided purely by hardware throughput and engineering ergonomics.
-4. **Boundary Indexing in Advantage Estimation Matters**: Off-by-one errors in GAE termination masks introduce statistically significant return shifts and variance inflation.
+2. Report seed counts, budgets and uncertainty. Lack of significance cannot establish backend equivalence.
+3. Document episode boundaries. The LunarLander probe found a measurable shift in return.

@@ -1,8 +1,8 @@
 """Seed-aggregated stats + planned contrasts with bootstrap CIs.
 
 Reads results/tables/eval_rewards_<env>.csv (cols: <variant>__seed<k>).
-Aggregates per-variant means across seeds and tests the 5 planned
-contrasts (Q1..Q5, see README) with paired-by-seed differences +
+Aggregates per-variant means across seeds and tests the 6 planned
+contrasts (Q1..Q6, see README) with paired-by-seed differences +
 bootstrap 95% CIs and two-sided p-values, plus rank-based effect sizes.
 
 Outputs per env:
@@ -53,7 +53,7 @@ def main() -> None:
     args = ap.parse_args()
     envs = [args.env] if args.env else list(config.ENVS)
     from analyze_core import load_rewards, per_variant_seed_means
-    from analyze_stats import bootstrap_paired_ci, cliff_delta
+    from analyze_stats import bootstrap_paired_ci, cliff_delta, holm
 
     for env_id in envs:
         data = load_rewards(env_id)
@@ -90,24 +90,26 @@ def main() -> None:
                     diffs, config.N_BOOTSTRAP, rng)
                 cd = cliff_delta(va, vb)
                 out_rows.append([qid, a, b, f"{bm:.4f}",
-                                 f"[{lo:.4f},{hi:.4f}]", f"{p:.4f}",
+                                 f"[{lo:.4f},{hi:.4f}]", p,
                                  f"{cd:.4f}", len(common)])
-                out_lines.append(f"| {qid} | {a} $-$ {b} | {bm:.2f} | "
-                                 f"[{lo:.2f}, {hi:.2f}] | {p:.4f} | "
-                                 f"{cd:.3f} | {len(common)} |")
+            for row, adjusted in zip(out_rows, holm([r[5] for r in out_rows])):
+                row[5] = f"{row[5]:.6g}"
+                row.append(f"{adjusted:.6g}")
+                qid, a, b, *stats = row
+                out_lines.append("| " + " | ".join(map(str, [qid, f"{a} − {b}", *stats])) + " |")
             return out_rows, out_lines
 
         rows, lines = [], [f"# {env_id} planned contrasts",
-                           "", "| contrast | A - B | boot_mean | "
-                           "95% CI | p | cliff_d | n |",
-                           "|---|---|---|---|---|---|---|"]
+                           "", "| contrast | A - B | mean | "
+                           "95% CI | p | cliff_d | n | Holm p |",
+                           "|---|---|---|---|---|---|---|---|"]
         rows, ls = _run_contrasts(CONTRASTS)
         lines += ls
         with open(tdir / f"contrasts_{env_id}.csv", "w",
                   newline="", encoding="utf-8") as f:
             w = csv.writer(f)
-            w.writerow(["contrast", "A", "B", "boot_mean_diff", "ci95",
-                        "p_two_sided", "cliff_delta", "n_seeds"])
+            w.writerow(["contrast", "A", "B", "mean_diff", "ci95",
+                        "p_two_sided", "cliff_delta", "n_seeds", "p_holm"])
             w.writerows(rows)
         (tdir / f"contrasts_{env_id}.md").write_text("\n".join(lines),
                                                      encoding="utf-8")
@@ -116,14 +118,14 @@ def main() -> None:
         arows, als = _run_contrasts(ABLATION_CONTRASTS)
         if arows:
             alines = [f"# {env_id} ablation contrasts (per-delta, JAX)",
-                      "", "| contrast | A - B | boot_mean | "
-                      "95% CI | p | cliff_d | n |",
-                      "|---|---|---|---|---|---|---|"] + als
+                      "", "| contrast | A - B | mean | "
+                      "95% CI | p | cliff_d | n | Holm p |",
+                      "|---|---|---|---|---|---|---|---|"] + als
             with open(tdir / f"contrasts_ablation_{env_id}.csv", "w",
                       newline="", encoding="utf-8") as f:
                 w = csv.writer(f)
-                w.writerow(["contrast", "A", "B", "boot_mean_diff", "ci95",
-                            "p_two_sided", "cliff_delta", "n_seeds"])
+                w.writerow(["contrast", "A", "B", "mean_diff", "ci95",
+                            "p_two_sided", "cliff_delta", "n_seeds", "p_holm"])
                 w.writerows(arows)
             (tdir / f"contrasts_ablation_{env_id}.md").write_text(
                 "\n".join(alines), encoding="utf-8")

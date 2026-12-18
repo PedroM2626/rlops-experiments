@@ -1,16 +1,44 @@
-"""Statistics used by analyze.py: paired bootstrap confidence interval (plus a
-bootstrap two-sided p-value) for variant differences, and Cliff's delta.
-"""
+"""Paired inference on independent seed pairs."""
+
+import numpy as np
+
+
+def sign_flip_p(diffs):
+    """Two-sided absolute mean test under exchangeable within-pair labels."""
+    x = np.asarray(diffs, dtype=float)
+    if x.ndim != 1 or not x.size or not np.isfinite(x).all():
+        raise ValueError("Expected finite paired seed differences")
+    x = x[x != 0]
+    if not x.size:
+        return 1.0
+    # Include ties, allowing for summation roundoff.
+    threshold = abs(x.sum()) - 8 * np.finfo(float).eps * len(x) * np.abs(x).sum()
+    if len(x) <= 18:
+        sums = np.zeros(1)
+        for value in x:
+            sums = np.concatenate((sums + value, sums - value))
+        return float(np.mean(np.abs(sums) >= threshold))
+    rng = np.random.default_rng(12345)
+    hits = 0
+    for _ in range(100):
+        signs = rng.choice([-1, 1], size=(1000, len(x)))
+        hits += np.count_nonzero(np.abs((signs * x).sum(axis=1)) >= threshold)
+    return (hits + 1) / 100001
+
+
+def holm(ps):
+    order = np.argsort(ps)
+    out = np.empty(len(ps))
+    out[order] = np.minimum(1, np.maximum.accumulate(
+        np.asarray(ps)[order] * np.arange(len(ps), 0, -1)))
+    return out
 
 
 def bootstrap_paired_ci(diffs, n_boot, rng):
-    import numpy as _np
-    diffs = _np.asarray(diffs, float)
-    boots = rng.choice(diffs, size=(n_boot, len(diffs)),
-                       replace=True).mean(axis=1)
-    lo, hi = _np.percentile(boots, [2.5, 97.5])
-    p = float(2 * min((boots > 0).mean(), (boots < 0).mean()))
-    return float(boots.mean()), float(lo), float(hi), float(p)
+    p = sign_flip_p(diffs)
+    boots = rng.choice(diffs, size=(n_boot, len(diffs)), replace=True).mean(axis=1)
+    lo, hi = np.percentile(boots, [2.5, 97.5])
+    return float(np.mean(diffs)), float(lo), float(hi), p
 
 
 def cliff_delta(a, b):

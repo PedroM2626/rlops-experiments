@@ -15,7 +15,7 @@ It runs on **CartPole-v1** and **LunarLander-v3** with identical hyperparameters
 | `jax_cleanrl` | `train_jax_ppo.py --mode cleanrl` | CleanRL | JAX + Optax |
 | `jax_abl_*` (×4) | `train_jax_ppo.py --mode cleanrl --abl <delta>` | CleanRL + 1 SB3 delta | JAX + Optax (ablation) |
 
-Ablation arms (§8): `novclip` (no value clipping), `noanneal` (constant LR),
+Ablation arms (§7): `novclip` (no value clipping), `noanneal` (constant LR),
 `fullmse` (no 0.5 factor on the MSE), `tboot` (with timeout bootstrapping).
 
 Planned contrasts: Q1 total gap; Q2/Q3 stack effect with the spec held fixed;
@@ -27,7 +27,7 @@ Q6 Torch bridge vs JAX under the same spec (sanity check).
 Identical: LR 2.5e-4, γ 0.99, λ 0.95, ε 0.2, N_STEPS 2048, batch 64,
 epochs 4, ent 0.01, vf 0.5, grad-clip 0.5, Adam eps 1e-5, MLP [64,64]
 Tanh with separate actor/critic backbones, ortho-init (hidden √2, heads 0.01/1.0),
-advantage normalized per minibatch, n_envs=1, seeds {0..4}, CPU.
+advantage normalized per minibatch, n_envs=1, default seeds {0..4}, CPU.
 
 Spec deltas (the only permitted algorithmic differences):
 SB3 = no value clipping, constant LR, full MSE, timeout bootstrapping;
@@ -36,7 +36,7 @@ Everything documented and referenced in `specs.py`.
 
 ## 3. Rigor
 
-5 training seeds per (arm, env); deterministic evaluation over 100
+Five or ten training seeds per (arm, env); deterministic evaluation over 100
 episodes with fixed seeds; curves = mean ± SD across seeds; seed-paired
 contrasts with 95% bootstrap (N=5000) + Cliff's delta; every run
 saves a `meta.json` with the spec, hyperparameters and package versions.
@@ -108,40 +108,35 @@ sequential orchestrator; `run_full_background.py` resume-safe parallel
 runner (skips jobs whose model already exists).
 Weights (`results/models/*`) are git-ignored and regenerable.
 
-## 7. Results obtained (10 seeds × 100 deterministic episodes)
+## 7. Reanalysis of historical runs
 
-**CartPole-v1**: saturates at the 500 ceiling in 4 arms (including both "pure"
-specs); only the manual bridge sits at ~440 ± 62 (small non-zero Q4/Q6,
-a stack residue at saturation; the env remains barely informative).
+Each observation is the mean of 100 deterministic episodes for one training seed.
+The CSV column `mean_diff` replaces `boot_mean_diff` with the observed paired mean.
+Intervals are pointwise percentile intervals from 5,000 paired bootstrap resamples.
+P-values use two-sided sign flips of the paired mean under independent, sign-symmetric
+null differences. We include ties and enumerate all signs for up to 18 nonzero
+pairs (all published tables). Larger samples use 100,000 draws with a plus-one
+correction. Holm adjustment is separate for each environment, budget and table
+(six main or eight ablation contrasts). Cliff's delta describes marginal ranks.
+Intervals and adjusted tests can disagree, particularly at small sample sizes.
 
-**LunarLander-v3** (the discriminating env, 10 seeds; ablations with 5):
+* [CartPole, 500k](results/tables/contrasts_CartPole-v1.md), five seeds.
+  Q1 and Q3 tie exactly (p = 1). No contrast passes Holm at 5%.
+* [LunarLander, 1M](results/tables/contrasts_LunarLander-v3.md), ten seeds.
+  Only Q5 passes Holm. JAX SB3 minus JAX CleanRL is +50.17
+  [25.48, 78.07], raw p = 0.00586, adjusted p = 0.03516.
+  Inconclusive stack contrasts do not establish equivalence.
+* [LunarLander ablations](results/tables/contrasts_ablation_LunarLander-v3.md),
+  ten seeds. Removing clipping (+31.54) or annealing (+22.95) gives positive
+  estimates versus CleanRL, but adjusted p = 0.1484 and 0.0879 respectively.
+  Only fullmse and tboot versus JAX SB3 pass Holm, both below that reference.
+* [CartPole, 50k](results_cartpole50k/tables/contrasts_CartPole-v1.md),
+  ten seeds. Q5 changes direction (−79.90, adjusted p = 0.1172).
+  No contrast passes Holm. This does not establish a reversal in the population.
 
-| arm | return (mean ± SD) |
-|---|---|
-| CleanRL-code/SB3-spec (bridge) | 151.4 ± 20.2 |
-| JAX/SB3-spec | 142.7 ± 29.0 |
-| SB3 (Torch lib) | 135.6 ± 72.4 (1 collapsed seed: 8.8) |
-| CleanRL (Torch) | 108.1 ± 46.7 |
-| JAX/CleanRL-spec | 92.6 ± 44.8 |
-
-Main contrasts (paired bootstrap, 95% CI): Q2/Q3/Q4/Q6 ≈ 0 and NS —
-the **stack produces no difference**; Q5 (spec inside JAX) = **+50.3
-[25.5, 78.1], p<1e-4, δ=0.72** — the SB3 spec beats the CleanRL spec. Q1 = +27.1
-[−28.1, 79.5], NS (variance inflated by the collapsed seed).
-
-**Ablation of the 4 deltas (JAX, CleanRL + 1 SB3 delta):** vs `jax_cleanrl`:
-
-| delta swapped | gain vs CleanRL | 95% CI | p | vs jax_sb3 |
-|---|---|---|---|---|
-| − value clipping | **+41.9** | [20.6, 57.8] | <1e-4 | +4.4 (NS — the gap closes) |
-| − LR annealing | +20.4 | [4.3, 41.8] | <1e-4 | −17.0 (NS marginal, p=.076) |
-| − 0.5 factor on the MSE | +0.3 | [−18, 18] | NS | −37.5 |
-| + timeout bootstrapping | −8.6 | [−27, 12] | NS | −46.2 |
-
-Answer: the dominant delta is **value-loss clipping** (removing the clip
-recovered the SB3 level on its own); LR annealing is a secondary contributor;
-MSE scaling and timeout bootstrapping do not change the picture in this setup.
-Tables: `results/tables/contrasts_*.md` and `contrasts_ablation_*.md`.
+Regenerate without training using `python analyze.py`, then
+`PPO_RESULTS_DIR=results_cartpole50k python analyze.py --env CartPole-v1` in Bash.
+The tables supersede the earlier bootstrap tail counts, which excluded zero ties.
 
 ## 8. Limitations / errata applied
 
@@ -181,18 +176,3 @@ Tables: `results/tables/contrasts_*.md` and `contrasts_ablation_*.md`.
   widen their spread, so it is measured and documented rather than silently fixed:
   the ~17.6 h retrain is a research decision, not a cleanup.
   Driver, statistics and raw per-episode data: `probe_gae/`.
-- Power here comes from seeds, not from evaluation episodes. In the committed
-  `results/tables/eval_rewards_LunarLander-v3.csv` the per-episode sd inside a
-  single policy is 118.8, so a 100-episode mean carries only ±11.9 of
-  measurement error, while the sd *between* seeds is 46.7 - measurement is ~6%
-  of the variance. The SE of a two-arm paired contrast is 39.3 at n=3 with
-  100 episodes and 38.2 with infinitely many, but 17.6 at n=15 with 100.
-  Adding seeds buys precision; adding episodes does not.
-- Power: 10 seeds in both the main arms and the JAX single-delta ablations (seeds
-  5–9 added to all 4 ablation arms; see updated `results/tables/contrasts_ablation_LunarLander-v3.md`:
-  `novclip` $= +31.74$, $p=0.0096$; `noanneal` $= +22.99$, $p=0.0004$; `fullmse` $= -0.69$, $p=0.9192$;
-  `tboot` $= -18.29$, $p=0.1028$). Q1 still has a wide CI because of SB3's collapsed seed.
-  `solved` (≥200 on LunarLander) requires extra seeds or per-env tuning, out of scope for this comparison.
-- CartPole at 500k steps remains saturated; a non-saturated discriminative run at 50k steps
-  (`--timesteps-scale 0.1`, $n=10$ seeds) is stored in `results_cartpole50k/` and reverses the
-  within-JAX spec sign (`Q5`: `jax_sb3 - jax_cleanrl` $= -79.85$, $p = 0.0012$, Cliff's $d = -0.550$).

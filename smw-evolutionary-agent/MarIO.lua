@@ -58,7 +58,8 @@ StepSize = 0.1
 DisableMutationChance = 0.4
 EnableMutationChance = 0.2
  
-TimeoutConstant = 20
+-- Timed benchmarks can vary the inactivity threshold without editing the agent.
+TimeoutConstant = SMWTimeoutFrames or 20
  
 MaxNodes = 1000000
  
@@ -837,7 +838,7 @@ end
 function initializeRun()
         jumpPresses = 0
         previousJump = false
-        savestate.load(Filename);
+        assert(savestate.load(Filename, true), "Cannot load initial state");
         if gameinfo.getromname() == "Super Mario World (USA)" then
             assert(memory.readbyte(0x0100) == 20 and memory.readbyte(0x13BF) == 41
                    and memory.readbyte(0x1426) == 0, "Expected Yoshi's Island 1. Run prepare_level.py.")
@@ -1158,7 +1159,7 @@ playTopButton = forms.button(form, "Play Top", playTop, 5, 170)
 hideBanner = forms.checkbox(form, "Hide Banner", 5, 190)
 
 -- Enable accelerated emulation (turbo) for the paired benchmark
-pcall(function() client.speedmode(600) end)
+pcall(function() client.speedmode(SMWSpeed or 600) end)
 
 while true do
         local backgroundColor = 0xD0FFFFFF

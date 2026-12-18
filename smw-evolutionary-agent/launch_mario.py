@@ -64,7 +64,7 @@ def check_rom_and_binaries(env: BizHawkEnvironment) -> bool:
     return True
 
 
-def install_agent(env, name, reboot=False):
+def install_agent(env, name, reboot=False, speed=600, timeout_frames=20):
     """Point the interactive controller at the verified state, preserving DP1.state."""
     from prepare_level import STATE, prepare
     if reboot or not STATE.is_file():
@@ -73,9 +73,12 @@ def install_agent(env, name, reboot=False):
     state_path = STATE.resolve().as_posix()
     if "]]" in state_path:
         raise ValueError("Unsupported Lua path delimiter")
+    if speed <= 0 or timeout_frames <= 0:
+        raise ValueError("Speed and timeout must be positive")
+    script = f"SMWSpeed = {speed}\nSMWTimeoutFrames = {timeout_frames}\n" + script
     # Keep pool names relative. Only the SMW savestate lookup changes.
-    script = script.replace("savestate.load(Filename)",
-                            f'savestate.load(Filename == "DP1.state" and [[{state_path}]] or Filename)')
+    script = script.replace("savestate.load(Filename, true)",
+                            f'savestate.load(Filename == "DP1.state" and [[{state_path}]] or Filename, true)')
     (env.bizhawk_dir / name).write_text(script, encoding="utf8")
 
 
@@ -134,6 +137,8 @@ def main():
         default=None,
         help="Custom path to the BizHawk executable (EmuHawk.exe, EmuHawkMono.sh, or bizhawk)"
     )
+    parser.add_argument("--speed", type=int, default=600, help="Emulation percentage (100 for normal speed)")
+    parser.add_argument("--timeout-frames", type=int, default=20)
     args = parser.parse_args()
 
     print("\n" + "=" * 65)
@@ -145,7 +150,7 @@ def main():
     if not check_rom_and_binaries(env):
         sys.exit(1)
 
-    install_agent(env, "MarIO_GP.lua" if args.gp else "MarIO.lua", args.reboot_state)
+    install_agent(env, "MarIO_GP.lua" if args.gp else "MarIO.lua", args.reboot_state, args.speed, args.timeout_frames)
     launch_agent(env, use_gp=args.gp)
 
 

@@ -73,7 +73,8 @@ GP_ParsePenaltyStart = 50        -- start penalizing beyond this size
 GP_ParsePenaltyRate  = 0.5       -- fitness reduced by X per extra node
 
 -- Execution control
-TimeoutConstant  = 20
+-- Timed benchmarks can vary the inactivity threshold without editing the agent.
+TimeoutConstant = SMWTimeoutFrames or 20
 StaleSpecies     = 15            -- generations without improvement before a species is removed
 GP_MaxGeneration = 10000         -- generation limit (0 = unlimited)
 
@@ -837,7 +838,7 @@ end
 function initializeGPRun()
         jumpPresses = 0
         previousJump = false
-    savestate.load(Filename)
+    assert(savestate.load(Filename, true), "Cannot load initial state")
         if gameinfo.getromname() == "Super Mario World (USA)" then
             assert(memory.readbyte(0x0100) == 20 and memory.readbyte(0x13BF) == 41
                    and memory.readbyte(0x1426) == 0, "Expected Yoshi's Island 1. Run prepare_level.py.")
@@ -1153,7 +1154,7 @@ gpRightmost  = 0
 gpTimeout    = TimeoutConstant
 
 -- Speed up emulation for turbo training
-pcall(function() client.speedmode(600) end)
+pcall(function() client.speedmode(SMWSpeed or 600) end)
 
 while true do
     -- Background banner

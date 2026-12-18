@@ -39,8 +39,17 @@ A completed run can resume only with a matching log checksum. An early process
 exit, an empty log or an invalid row fails the run. An emulator stall after a
 valid record can still reduce throughput. No cross-platform determinism is assumed.
 
-For interactive inspection use `python launch_mario.py` or
-`python launch_mario.py --gp`. The setup and launch helpers can copy files
+For interactive inspection at normal speed use
+`python launch_mario.py --speed 100 --timeout-frames 60` (add `--gp` for GP).
+The interactive defaults are 600 percent and 20 frames. Each individual starts
+from the same state. Both controllers [suppress the savestate notification](https://github.com/TASEmulators/BizHawk/blob/2.9.1/src/BizHawk.Client.Common/lua/CommonLibs/SaveStateLuaLibrary.cs)
+and check the load result. They still reset between individuals.
+The inactivity counter resets on new rightmost X, decrements every frame and
+receives a bonus of one quarter of the total elapsed frames. With no advance
+beyond the start, the 20-frame threshold typically gives 26–27 frames before
+reset and the 60-frame threshold gives 79–80. Moving left can still count
+as inactivity. Change the benchmark threshold with `--timeout-frames`.
+Keep the setting fixed within each comparison. The setup and launch helpers can copy files
 into your emulator installation. They are separate from the isolated benchmark.
 
 ## Metrics and files
@@ -60,6 +69,18 @@ into your emulator installation. They are separate from the isolated benchmark.
   `auc_seconds` integrates the step function over the full launch budget,
   starting at zero. Timestamps have one-second resolution. The final best uses
   every completed evaluation, including those after the common count.
+
+## Short verified benchmark
+
+The [first ten 30-second pairs](paired/31f7bcec4b687ea0/positions_30s.csv)
+used the original inactivity setting of 20 and the visible load notification.
+The shortest log contains 56 individuals. Mean rightmost X over the first
+56 evaluations was 166.1 for NEAT and 338.1 for GP (one maximum per seed).
+Out of all attempts, 34/1,003 NEAT and 175/665 GP moved beyond initial X = 16.
+The longest NEAT evaluation lasted 903 frames. These short runs mostly
+measure the initial population. NEAT uses 300 members and GP uses 40.
+A run with fewer than 300 NEAT evaluations cannot assess NEAT across generations.
+Use `python report_positions.py paired/31f7bcec4b687ea0` to reproduce the CSV.
 
 ## Why the historical plateau is unreliable
 

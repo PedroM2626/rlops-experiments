@@ -93,6 +93,21 @@ class TestSMW(unittest.TestCase):
             bench.validate_end(row[:11])
         bench.validate_end("100,4,4500.0,5000,1000,5000,352,6,20,0,timeout,41,0,0".split(","))
 
+    def test_paired_goals(self):
+        from report_positions import goal_summary
+        def make(pairs):
+            return [dict(horizon=60, seed=i, algorithm=algo, goals=g)
+                    for i, pair in enumerate(pairs)
+                    for algo, g in zip(("neat", "gp"), pair)]
+        self.assertIsNone(goal_summary(make([(3, 5), (0, 0)]))["exact_mcnemar_p"])
+        result = goal_summary(make([(5, 1), (0, 0), (100, 0), (1, 0), (1, 0)]))
+        self.assertEqual(result["exact_mcnemar_p"], 0.25)
+        self.assertEqual(result["neat_only"], [2, 3, 4])
+        self.assertEqual(result["both"], [0])
+        self.assertEqual(result["neat_goals"], 107)
+        with self.assertRaises(ValueError):
+            goal_summary(make([(0, 1)])[:-1])
+
     def test_champion_archive(self):
         from replay import entries
         with tempfile.TemporaryDirectory() as tmp:

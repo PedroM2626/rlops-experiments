@@ -3,6 +3,7 @@ import argparse
 import csv
 import json
 from pathlib import Path
+from math import comb
 from statistics import mean, median
 
 from benchmark import digest, events, metrics
@@ -43,6 +44,13 @@ def report(folder, horizon=None, common_n=None):
                           **metrics(curve, n, seconds), best_x=max(x),
                           best_x_common=max(x[:n]), advanced=sum(v > 16 for v in x),
                           median_frames=median(frames), longest=max(frames)))
+        if "trial.lua" in config["hashes"]:
+            if any(len(r) != 14 for r in rows):
+                raise ValueError("Missing timer observations")
+            goals = [i for i, r in enumerate(rows) if r[10] == "goal"]
+            table[-1].update(goals=len(goals), goals_common=sum(i < n for i in goals),
+                             first_goal_eval=goals[0]+1 if goals else None,
+                             first_goal_seconds=curve[goals[0]][0] if goals else None)
     suffix = "" if common_n is None else f"_n{n}"
     dest = folder / f"positions_{seconds}s{suffix}.csv"
     with dest.open("w", newline="") as stream:
@@ -56,6 +64,23 @@ def report(folder, horizon=None, common_n=None):
         print("advanced", sum(r["advanced"] for r in group), "of", sum(r["evaluations"] for r in group),
               "longest", max(r["longest"] for r in group))
     return table
+
+
+def goal_summary(table):
+    """Count seed pairs once, regardless of repeated successful evaluations."""
+    arms = {name: {r["seed"]: r["goals"] for r in table if r["algorithm"] == name}
+            for name in ("neat", "gp")}
+    neat, gp = arms.values()
+    if not neat or neat.keys() != gp.keys() or len(table) != 2 * len(neat):
+        raise ValueError("Need one run per algorithm and seed")
+    a = {seed for seed in neat if neat[seed]}
+    b = {seed for seed in gp if gp[seed]}
+    d = len(a ^ b)
+    k = min(len(a - b), len(b - a))
+    p = min(1, 2 * sum(comb(d, j) for j in range(k+1)) / 2**d) if d else None
+    return dict(horizon=table[0]["horizon"], pairs=len(neat), neat_only=sorted(a-b),
+                gp_only=sorted(b-a), both=sorted(a & b), neither=sorted(neat.keys() - (a | b)),
+                neat_goals=sum(neat.values()), gp_goals=sum(gp.values()), exact_mcnemar_p=p)
 
 
 def plot(table, target):
@@ -120,6 +145,10 @@ if __name__ == "__main__":
     parser.add_argument("--plot", type=Path)
     args = parser.parse_args()
     data = report(args.folder, args.seconds, args.common_n)
+    if "goals" in data[0]:
+        summary = json.dumps(goal_summary(data), indent=2)
+        print(summary)
+        (args.folder / f"goals_{data[0]['horizon']}s.json").write_bytes(summary.encode())
     if args.contrasts:
         contrasts(data, args.contrasts)
     if args.plot:

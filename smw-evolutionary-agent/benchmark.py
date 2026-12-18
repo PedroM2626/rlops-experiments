@@ -1,0 +1,126 @@
+"""Isolated BizHawk benchmark, paired by seed, using raw scores for both arms."""
+import argparse
+import csv
+import hashlib
+import json
+import math
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+import time
+
+from env_config import get_bizhawk_environment
+
+HERE = Path(__file__).resolve().parent
+SCRIPTS = {"neat": "MarIO.lua", "gp": "MarIO_GP.lua"}
+
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def events(path, start, duration):
+    curve = []
+    best = 0
+    with path.open() as stream:
+        for row in csv.reader(stream):
+            stamp, gen, raw, x, frames, end_x, end_y, jumps, mode, state, reason = row
+            elapsed = int(stamp) - start
+            score = float(raw)
+            if not math.isfinite(score) or reason != "timeout":
+                raise ValueError("Invalid observation")
+            if min(int(gen), int(x), int(frames), int(jumps), int(mode), int(state)) < 0:
+                raise ValueError("Negative counter")
+            int(end_x), int(end_y)
+            if not (curve[-1][0] if curve else 0) <= elapsed <= duration:
+                raise ValueError("Time outside run or non-monotone")
+            best = max(best, score)
+            curve.append((elapsed, best))
+    if not curve:
+        raise ValueError("No completed evaluations")
+    return curve
+
+
+def metrics(curve, n, duration):
+    area = sum(score * (end - t) for (t, score), (end, _) in
+               zip(curve, curve[1:] + [(duration, 0)]))
+    return dict(evaluations=len(curve), best=curve[-1][1],
+                auc_eval=sum(score for _, score in curve[:n]) / n,
+                auc_seconds=area / duration)
+
+
+def run(work, cmd, folder, algo, seed, duration):
+    script = SCRIPTS[algo]
+    stem = folder / f"{algo}_{seed}"
+    record, data = stem.with_suffix(".json"), stem.with_suffix(".csv")
+    if record.exists():
+        info = json.loads(record.read_text())
+        if info["sha256"] != digest(data):
+            raise ValueError(f"Modified log {data}")
+        return events(data, info["start"], duration)
+
+    shutil.copy2(HERE / script, work / script)
+    (work / "smw_seed.txt").write_text(str(seed))
+    for name in ("smw_events.csv", "temp.pool", "temp_gp.gppool"):
+        (work / name).unlink(missing_ok=True)
+    print(f"{algo} seed {seed} for {duration}s", flush=True)
+    start = int(time.time())
+    with subprocess.Popen([*cmd, "--lua=" + script, str(work / "Super Mario World (USA).sfc")],
+                          cwd=work) as proc:
+        try:
+            proc.wait(timeout=duration)
+            raise RuntimeError(f"BizHawk exited early ({proc.returncode})")
+        except subprocess.TimeoutExpired:
+            proc.terminate()
+            try:
+                proc.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+    shutil.copyfile(work / "smw_events.csv", data)
+    curve = events(data, start, duration)
+    tmp = record.with_suffix(".tmp")
+    tmp.write_text(json.dumps(dict(start=start, sha256=digest(data))))
+    tmp.replace(record)
+    return curve
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--duration", type=int, default=180)
+    parser.add_argument("--seeds", type=int, nargs="+", default=[42, 101, 202, 303, 404])
+    args = parser.parse_args()
+    if args.duration <= 0 or len(set(args.seeds)) != len(args.seeds):
+        parser.error("Use positive duration and unique seeds")
+    env = get_bizhawk_environment()
+    if not env.is_available:
+        raise RuntimeError(env.message)
+    exe = Path(env.exec_cmd[-1])
+    config = dict(duration=args.duration, seeds=args.seeds, hashes={
+        f.name: digest(f) for f in [exe, env.rom_path, env.state_path, Path(__file__),
+                                    *(HERE / name for name in SCRIPTS.values())]})
+    manifest = json.dumps(config, indent=2, sort_keys=True)
+    folder = HERE / "paired" / hashlib.sha256(manifest.encode()).hexdigest()[:16]
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "manifest.json").write_text(manifest)
+    curves = {}
+    with tempfile.TemporaryDirectory() as tmp:
+        work = Path(tmp)
+        for src in env.bizhawk_dir.iterdir():
+            if src.is_dir() and src.name in ("dll", "gamedb", "Firmware", "Shaders", "Lua"):
+                shutil.copytree(src, work / src.name)
+            elif src.is_file() and (src in (exe, env.rom_path, env.state_path)
+                                    or src.suffix in (".config", ".dll") or src.name == "defctrl.json"):
+                shutil.copy2(src, work)
+        cmd = [*env.exec_cmd[:-1], str(work / exe.name)]
+        for i, seed in enumerate(args.seeds):
+            for algo in list(SCRIPTS)[::1 if i % 2 == 0 else -1]:
+                curves[f"{algo}_{seed}"] = run(work, cmd, folder, algo, seed, args.duration)
+    n = min(map(len, curves.values()))
+    summary = dict(common_n=n, runs={key: metrics(c, n, args.duration) for key, c in curves.items()})
+    (folder / "summary.json").write_text(json.dumps(summary, indent=2, allow_nan=False))
+    print(folder, summary)
+
+
+if __name__ == "__main__":
+    main()

@@ -44,3 +44,6 @@ runtime/
 Thumbs.db
 .vscode/
 .idea/
+
+.venv-audit/
+**/canonical/logs/

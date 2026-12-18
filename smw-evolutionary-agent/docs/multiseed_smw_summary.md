@@ -1,5 +1,7 @@
 # SMW Multi-Seed Paired Benchmark Summary ($N=5$, 180s/run)
 
+Historical AUC uses different sampling units. Do not compare AUC or interpret its tests.
+
 | Seed | NEAT MaxFit | NEAT AUC | NEAT Evals | GP MaxFit | GP AUC | GP Gens | GP BestSize |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
 | 42 | 145.0 | 132.2 | 585 | 145.0 | 130.3 | 11 | 29 |

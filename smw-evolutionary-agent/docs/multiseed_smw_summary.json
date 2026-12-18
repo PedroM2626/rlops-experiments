@@ -1,4 +1,5 @@
 {
+  "warning": "Historical AUC uses different sampling units. Do not compare AUC.",
   "seeds": [
     42,
     101,

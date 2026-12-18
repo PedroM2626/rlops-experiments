@@ -1,0 +1,14 @@
+{
+  "duration": 30,
+  "hashes": {
+    "DP1.state": "07f2d6cac8e6cddd9495a395c52966a36e2d4ba59366e87e12e529bc08a35fd0",
+    "EmuHawk.exe": "6ce622d4ed4e8460ce362cf35ef67dc70096fec2c9a174cbef6a3e5b04f18bcc",
+    "MarIO.lua": "3f4f7dc39fb7f9eed6e72ce7d45cedb6e962f85a31cad39d38bad4a4a5f25a5a",
+    "MarIO_GP.lua": "bf00db1283fbfa37fcd90026a37c555fe0952fe8a1e352de48f85bdaea11f611",
+    "Super Mario World (USA).sfc": "0838e531fe22c077528febe14cb3ff7c492f1f5fa8de354192bdff7137c27f5b",
+    "benchmark.py": "255f0517b240d61d80804b1e4d27cbc73bccff61b208e7bb4fb32c9111eafda4"
+  },
+  "seeds": [
+    42
+  ]
+}

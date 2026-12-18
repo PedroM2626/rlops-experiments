@@ -1,0 +1,17 @@
+{
+  "common_n": 109,
+  "runs": {
+    "neat_42": {
+      "evaluations": 109,
+      "best": 127.0,
+      "auc_eval": 123.36697247706422,
+      "auc_seconds": 77.63333333333334
+    },
+    "gp_42": {
+      "evaluations": 144,
+      "best": 127.0,
+      "auc_eval": 127.0,
+      "auc_seconds": 101.6
+    }
+  }
+}

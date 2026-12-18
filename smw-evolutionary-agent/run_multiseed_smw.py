@@ -1,35 +1,15 @@
-"""
-run_multiseed_smw.py
-====================
-Multi-seed paired benchmark runner for NEAT (MarIO.lua) vs. Genetic Programming
-(MarIO_GP.lua) on Super Mario World (Yoshi's Island 1, DP1.state), implementing
-the N=5 independent seeds protocol from docs/comparison.md (Section 5.3).
-
-For each seed:
-  1. Writes `smw_seed.txt` into the BizHawk directory so Lua calls `math.randomseed(seed)`.
-  2. Clears previous temporary pools/logs to guarantee independence across seeds.
-  3. Runs NEAT and GP sequentially for `duration` seconds each at speedmode(600).
-  4. Saves raw per-seed logs under `results_multiseed/`.
-  5. Computes per-seed max fitness, final mean fitness, evaluations, generations,
-     normalized AUC, and non-parametric statistical tests (Wilcoxon signed-rank
-     and Mann-Whitney U) via scipy.stats.
-"""
-
+"""Historical analysis only. AUC units differ. Use benchmark.py for new runs."""
 from __future__ import annotations
 
 import argparse
 import json
 import re
-import shutil
-import subprocess
 import sys
-import time
 from pathlib import Path
 
 import numpy as np
 from scipy import stats
 
-from env_config import get_bizhawk_environment
 
 REPO_DIR = Path(__file__).resolve().parent
 OUT_DIR = REPO_DIR / "results_multiseed"
@@ -101,48 +81,6 @@ def parse_gp_log(text: str, pop_size: int = 40) -> dict:
     }
 
 
-def run_one(algo: str, seed: int, duration: int, env) -> Path:
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
-    out_log = OUT_DIR / f"{algo}_seed{seed}.txt"
-    if out_log.exists() and out_log.stat().st_size > 0:
-        print(f"[SMW] Skipping existing {out_log.name}", flush=True)
-        return out_log
-
-    script_name = "MarIO.lua" if algo == "neat" else "MarIO_GP.lua"
-    log_name = "neat_training_results.txt" if algo == "neat" else "gp_training_results.txt"
-
-    shutil.copy2(REPO_DIR / script_name, env.bizhawk_dir / script_name)
-    # Write seed file for deterministic per-seed RNG
-    (env.bizhawk_dir / "smw_seed.txt").write_text(f"{seed}\n", encoding="utf-8")
-
-    # Clean stale logs/temp pools in BizHawk dir
-    for stale in (log_name, "temp.pool", "temp_gp.gppool"):
-        p = env.bizhawk_dir / stale
-        if p.exists():
-            p.unlink()
-
-    cmd = list(env.exec_cmd) + [f"--lua={script_name}", str(env.rom_path)]
-    print(f"[SMW] Running {algo.upper()} seed={seed} for {duration}s...", flush=True)
-    proc = subprocess.Popen(cmd, cwd=str(env.bizhawk_dir))
-    t0 = time.time()
-    try:
-        while time.time() - t0 < duration:
-            time.sleep(5)
-    finally:
-        proc.terminate()
-        try:
-            proc.wait(timeout=5)
-        except subprocess.TimeoutExpired:
-            proc.kill()
-
-    bz_log = env.bizhawk_dir / log_name
-    if bz_log.exists():
-        shutil.copy2(bz_log, out_log)
-    else:
-        out_log.write_text("", encoding="utf-8")
-    return out_log
-
-
 def summarize(seeds: list[int], duration: int) -> dict:
     neat_rows = {}
     gp_rows = {}
@@ -152,6 +90,8 @@ def summarize(seeds: list[int], duration: int) -> dict:
         neat_rows[str(s)] = parse_neat_log(neat_text)
         gp_rows[str(s)] = parse_gp_log(gp_text)
 
+    if not all(row["n_evals"] for row in [*neat_rows.values(), *gp_rows.values()]):
+        raise ValueError("Empty or unrecognized historical log")
     neat_max = np.array([neat_rows[str(s)]["max_fitness"] for s in seeds], dtype=float)
     gp_max = np.array([gp_rows[str(s)]["max_fitness"] for s in seeds], dtype=float)
     neat_auc = np.array([neat_rows[str(s)]["auc_norm"] for s in seeds], dtype=float)
@@ -171,6 +111,7 @@ def summarize(seeds: list[int], duration: int) -> dict:
         return {"stat": float(u.statistic), "p_value": float(u.pvalue)}
 
     summary = {
+        "warning": "Historical AUC uses different sampling units. Do not compare AUC.",
         "seeds": seeds,
         "duration_seconds_per_run": duration,
         "neat": {
@@ -201,6 +142,8 @@ def summarize(seeds: list[int], duration: int) -> dict:
     md = [
         f"# SMW Multi-Seed Paired Benchmark Summary ($N={len(seeds)}$, {duration}s/run)",
         "",
+        "Historical AUC uses different sampling units. Do not compare AUC or interpret its tests.",
+        "",
         "| Seed | NEAT MaxFit | NEAT AUC | NEAT Evals | GP MaxFit | GP AUC | GP Gens | GP BestSize |",
         "|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|",
     ]
@@ -226,25 +169,12 @@ def summarize(seeds: list[int], duration: int) -> dict:
     return summary
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--seeds", type=int, nargs="+", default=[42, 101, 202, 303, 404])
-    ap.add_argument("--duration", type=int, default=180, help="Seconds per run (default: 180)")
-    ap.add_argument("--summarize-only", action="store_true")
-    args = ap.parse_args()
-
-    if not args.summarize_only:
-        env = get_bizhawk_environment()
-        if not env.is_available:
-            print(f"[ERROR] {env.message}")
-            sys.exit(1)
-        for s in args.seeds:
-            run_one("neat", s, args.duration, env)
-            run_one("gp", s, args.duration, env)
-
-    summary = summarize(args.seeds, args.duration)
-    print(json.dumps(summary["tests"], indent=2))
-
-
 if __name__ == "__main__":
-    main()
+    if "--summarize-only" not in sys.argv:
+        from benchmark import main
+        main()
+        sys.exit(0)
+    ap = argparse.ArgumentParser(description="Reproduce only the archived 180s summary")
+    ap.add_argument("--summarize-only", action="store_true", required=True)
+    ap.parse_args()
+    summarize([42, 101, 202, 303, 404], 180)

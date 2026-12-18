@@ -835,6 +835,8 @@ function clearJoypad()
 end
  
 function initializeRun()
+        jumpPresses = 0
+        previousJump = false
         savestate.load(Filename);
         rightmost = 0
         pool.currentFrame = 0
@@ -1171,6 +1173,9 @@ while true do
                 evaluateCurrent()
         end
  
+        local jump = controller["P1 A"] or controller["P1 B"]
+        if jump and not previousJump then jumpPresses = jumpPresses + 1 end
+        previousJump = jump
         joypad.set(controller)
  
         getPositions()
@@ -1194,7 +1199,15 @@ while true do
                 if fitness == 0 then
                         fitness = -1
                 end
-                genome.fitness = fitness
+                -- Shared raw score before GP parsimony, one row per completed evaluation.
+        local event = io.open("smw_events.csv", "a")
+        if event then
+            event:write(string.format("%d,%d,%.1f,%d,%d,%d,%d,%d,%d,%d,timeout\n",
+                os.time(), pool.generation, fitness, rightmost, pool.currentFrame,
+                marioX, marioY, jumpPresses, memory.readbyte(0x0100), memory.readbyte(0x71)))
+            event:close()
+        end
+        genome.fitness = fitness
                
                 if fitness > pool.maxFitness then
                         pool.maxFitness = fitness

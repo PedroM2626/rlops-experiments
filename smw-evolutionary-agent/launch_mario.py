@@ -69,6 +69,7 @@ def install_agent(env, name, reboot=False, speed=600, timeout_frames=20):
     from prepare_level import STATE, prepare
     if reboot or not STATE.is_file():
         prepare(env)
+    shutil.copy2(REPO_DIR / "trial.lua", env.bizhawk_dir / "trial.lua")
     script = (REPO_DIR / name).read_text(encoding="utf8")
     state_path = STATE.resolve().as_posix()
     if "]]" in state_path:

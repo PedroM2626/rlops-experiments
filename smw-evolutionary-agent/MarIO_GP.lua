@@ -1,3 +1,4 @@
+local trial = dofile("trial.lua")
 -- =============================================================================
 -- MarI/O-GP  —  Genetic Programming Agent for Super Mario World
 -- =============================================================================
@@ -842,6 +843,7 @@ function initializeGPRun()
         if gameinfo.getromname() == "Super Mario World (USA)" then
             assert(memory.readbyte(0x0100) == 20 and memory.readbyte(0x13BF) == 41
                    and memory.readbyte(0x1426) == 0, "Expected Yoshi's Island 1. Run prepare_level.py.")
+            trial.reset()
         end
     gpRightmost  = 0
     gpPool.currentFrame = 0
@@ -1189,24 +1191,16 @@ while true do
     gpTimeout = gpTimeout - 1
 
     local timeoutBonus = gpPool.currentFrame / 4
-    if gpTimeout + timeoutBonus <= 0 then
-        -- Compute the fitness of the current individual
+    local smw = gameinfo.getromname() == "Super Mario World (USA)"
+    local clear, pending = false, false
+    if smw then clear, pending = trial.observe() end
+    if clear or (not pending and gpTimeout + timeoutBonus <= 0) then
         local fitness = gpRightmost - gpPool.currentFrame / 2
-        if gameinfo.getromname() == "Super Mario World (USA)" and gpRightmost > 4816 then
-            fitness = fitness + 1000
-        end
-        if gameinfo.getromname() == "Super Mario Bros." and gpRightmost > 3186 then
-            fitness = fitness + 1000
-        end
+        if clear or (not smw and gpRightmost > 3186) then fitness = fitness + 1000 end
         if fitness == 0 then fitness = -1 end
-
-        -- Shared raw score before GP parsimony, one row per completed evaluation.
-        local event = io.open("smw_events.csv", "a")
-        if event then
-            event:write(string.format("%d,%d,%.1f,%d,%d,%d,%d,%d,%d,%d,timeout\n",
-                os.time(), gpPool.generation, fitness, gpRightmost, gpPool.currentFrame,
-                marioX, marioY, jumpPresses, memory.readbyte(0x0100), memory.readbyte(0x71)))
-            event:close()
+        if smw then
+            trial.finish("gp", ind, gpPool.generation, fitness, gpRightmost,
+                         gpPool.currentFrame, jumpPresses, clear)
         end
         ind.evalFitness = fitness
         applyParsimony(ind)
@@ -1251,5 +1245,6 @@ while true do
     end
 
     gpPool.currentFrame = gpPool.currentFrame + 1
+    if smw and SMWArchive then trial.record(gpController) end
     emu.frameadvance()
 end

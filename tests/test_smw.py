@@ -79,3 +79,54 @@ class TestSMW(unittest.TestCase):
             subprocess.run([sys.executable, str(SMW / "report_positions.py"), str(dest),
                             "--contrasts", str(out)], check=True, capture_output=True)
             self.assertEqual(out.read_text(), (folder / out.name).read_text())
+
+    def test_goal_requires_timer_evidence(self):
+        row = "100,4,2240.0,1740,1000,1740,352,6,20,0,goal,41,255,254".split(",")
+        bench.validate_end(row)
+        for field, bad in ((2, "1240"), (8, "14"), (9, "9"), (11, "40"),
+                           (12, "0"), (13, "0"), (13, "256")):
+            invalid = row.copy()
+            invalid[field] = bad
+            with self.assertRaises(ValueError):
+                bench.validate_end(invalid)
+        with self.assertRaises(ValueError):
+            bench.validate_end(row[:11])
+        bench.validate_end("100,4,4500.0,5000,1000,5000,352,6,20,0,timeout,41,0,0".split(","))
+
+    def test_champion_archive(self):
+        from replay import entries
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            file = folder / "neat_42.csv"
+            file.write_text("100,0,19.0,20,2,20,352,0,20,0,timeout,41,0,0\n"
+                            "101,0,18.0,21,6,21,352,0,20,0,timeout,41,0,0\n")
+            for i, frames in [(1, 2), (2, 6)]:
+                (folder / f"champion_{i}.txt").write_text("80"*frames+"\n170\n1 2 0.2 3 1\n")
+            checksum = bench.archive(folder, file, "neat", 42)
+            file.with_suffix(".json").write_text(json.dumps({
+                "sha256": bench.digest(file), "champions_sha256": checksum}))
+            self.assertEqual(next(entries(folder, "neat_42", "best"))[1], 1)
+            self.assertEqual(next(entries(folder, "neat_42", "farthest"))[1], 2)
+            with self.assertRaises(ValueError):
+                list(entries(folder, "neat_42", "goal"))
+            file.with_suffix(".champions.json").write_text("{}")
+            with self.assertRaises(ValueError):
+                list(entries(folder, "neat_42"))
+
+    def test_repacked_state(self):
+        from replay import check_state
+        import zipfile
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path = root / "test.state"
+            def write(content, year):
+                with zipfile.ZipFile(path, "w") as z:
+                    z.writestr(zipfile.ZipInfo("Core.bin", (year, 1, 1, 0, 0, 0)), content)
+            write(b"initial", 2022)
+            fingerprint = bench.digest(path)
+            check_state(root, path, fingerprint, True)
+            write(b"initial", 2024)
+            check_state(root, path, fingerprint, False)
+            write(b"changed", 2024)
+            with self.assertRaises(ValueError):
+                check_state(root, path, fingerprint, False)

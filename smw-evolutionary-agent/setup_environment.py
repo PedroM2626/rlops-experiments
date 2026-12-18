@@ -73,7 +73,7 @@ def check_savestate(env: BizHawkEnvironment) -> bool:
 
 def check_scripts(env: BizHawkEnvironment) -> bool:
     print("\n[4/4] Checking evolutionary scripts...")
-    scripts = ["MarIO.lua", "MarIO_GP.lua"]
+    scripts = ["MarIO.lua", "MarIO_GP.lua", "trial.lua", "prepare_level.lua", "replay.lua"]
     all_ok = True
     for s in scripts:
         src = REPO_DIR / s

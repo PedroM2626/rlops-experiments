@@ -1,3 +1,4 @@
+local trial = dofile("trial.lua")
 -- MarI/O by SethBling
 -- Feel free to use this code, but please do not redistribute it.
 -- Intended for use with the BizHawk emulator and Super Mario World or Super Mario Bros. ROM.
@@ -842,6 +843,7 @@ function initializeRun()
         if gameinfo.getromname() == "Super Mario World (USA)" then
             assert(memory.readbyte(0x0100) == 20 and memory.readbyte(0x13BF) == 41
                    and memory.readbyte(0x1426) == 0, "Expected Yoshi's Island 1. Run prepare_level.py.")
+            trial.reset()
         end
         rightmost = 0
         pool.currentFrame = 0
@@ -1193,26 +1195,18 @@ while true do
        
        
         local timeoutBonus = pool.currentFrame / 4
-        if timeout + timeoutBonus <= 0 then
-                local fitness = rightmost - pool.currentFrame / 2
-                if gameinfo.getromname() == "Super Mario World (USA)" and rightmost > 4816 then
-                        fitness = fitness + 1000
-                end
-                if gameinfo.getromname() == "Super Mario Bros." and rightmost > 3186 then
-                        fitness = fitness + 1000
-                end
-                if fitness == 0 then
-                        fitness = -1
-                end
-                -- Shared raw score before GP parsimony, one row per completed evaluation.
-        local event = io.open("smw_events.csv", "a")
-        if event then
-            event:write(string.format("%d,%d,%.1f,%d,%d,%d,%d,%d,%d,%d,timeout\n",
-                os.time(), pool.generation, fitness, rightmost, pool.currentFrame,
-                marioX, marioY, jumpPresses, memory.readbyte(0x0100), memory.readbyte(0x71)))
-            event:close()
-        end
-        genome.fitness = fitness
+        local smw = gameinfo.getromname() == "Super Mario World (USA)"
+        local clear, pending = false, false
+        if smw then clear, pending = trial.observe() end
+        if clear or (not pending and timeout + timeoutBonus <= 0) then
+            local fitness = rightmost - pool.currentFrame / 2
+            if clear or (not smw and rightmost > 3186) then fitness = fitness + 1000 end
+            if fitness == 0 then fitness = -1 end
+            if smw then
+                trial.finish("neat", genome, pool.generation, fitness, rightmost,
+                             pool.currentFrame, jumpPresses, clear)
+            end
+            genome.fitness = fitness
                
                 if fitness > pool.maxFitness then
                         pool.maxFitness = fitness
@@ -1255,5 +1249,6 @@ while true do
                
         pool.currentFrame = pool.currentFrame + 1
  
+        if smw and SMWArchive then trial.record(controller) end
         emu.frameadvance();
 end

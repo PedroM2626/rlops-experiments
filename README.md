@@ -12,6 +12,16 @@ Start with the tables below to inspect the evidence without training a model.
 | [Evolutionary strategies](evolutionary-strategies/README.md) | How do direct search, symbolic programs and distribution models compare? | [Results](evolutionary-strategies/results/) and [force sensitivity study](evolutionary-strategies/results/force_robustness.json) |
 | [SMW](smw-evolutionary-agent/README.md) | How far do NEAT and symbolic GP controllers advance from the same state? | [Raw observations and manifests](smw-evolutionary-agent/paired/) and [state diagnostic](smw-evolutionary-agent/docs/state_probe.csv) |
 
+## Replication highlights
+
+| Experiment | Measurements | Interpretation |
+|---|---|---|
+| [CartPole 50k, canonical GAE](ppo-empirical-studies/02_factorial_attribution/results_cartpole50k/canonical/tables/contrasts_CartPole-v1.md) | Within-JAX SB3 minus CleanRL −30.28, 95% CI [−85.16, 12.11] | No contrast passed Holm at 5% |
+| [LunarLander 1M, canonical GAE](ppo-empirical-studies/02_factorial_attribution/results/canonical/tables/contrasts_LunarLander-v3.md) | Within-JAX SB3 minus CleanRL +24.59, 95% CI [−12.42, 61.19] | The historical Q5 significance did not repeat |
+| [CartPole force perturbation](evolutionary-strategies/README.md#cartpole-force-sensitivity-and-training-cost) | At force 8, SimpleGA averaged 354.75 and OpenAI-ES 367.28 across ten training seeds | Both sample means fell relative to force 10 |
+| [SMW 180-second pairs](smw-evolutionary-agent/README.md#verified-180-second-comparison) | Median rightmost X was 482 for NEAT and 483 for GP | GP reached farther in nine of ten pairs over the first 181 evaluations |
+| [SMW one-hour pair](smw-evolutionary-agent/README.md#longer-run-on-seed-42) | NEAT reached X = 3,835 and GP X = 717 | Seed 42 only. Completion was not established |
+
 ## Reading the results
 
 * **PPO.** The ecosystem study includes single-training-seed comparisons.
@@ -22,9 +32,14 @@ Start with the tables below to inspect the evidence without training a model.
   sign-flip tests and Holm adjustment per table. Equal outcomes give p = 1.
   The historical LunarLander JAX specification contrast is +50.17 (adjusted p = 0.0352).
   No single ablation passes Holm against JAX CleanRL. See [methods and limits](ppo-empirical-studies/README.md).
-* **Canonical CartPole.** In [the new 50k matrix](ppo-empirical-studies/02_factorial_attribution/results_cartpole50k/canonical/tables/contrasts_CartPole-v1.md)
-  all five arms use the current transition at boundaries. None of six
-  contrasts passes Holm at 5%. The ten paired seeds give wide intervals.
+* **Canonical PPO.** Each new matrix covers five arms × ten training seeds
+  × 100 deterministic evaluation episodes. The two runs comprise 100
+  trained policies and 10,000 evaluation episodes. The manual arms use
+  the current transition mask. The historical and new package versions
+  differ, so comparisons across matrices cannot isolate the mask alone.
+  The four historical single-delta ablations were reanalysed only.
+  The [controlled probe](ppo-empirical-studies/02_factorial_attribution/probe_gae/README.md)
+  isolates the mask for a separate manual Torch experiment.
 * **Evolutionary search.** SimpleGA, DE, OpenAI-ES, LinearGP, CartesianGP,
   CMA-ES and PBIL are studied across CartPole, Pendulum, Acrobot and
   MountainCarContinuous. TD baselines include SAC, TD3 and Double DQN.
@@ -73,9 +88,12 @@ python -m pip install -r requirements-torch.txt -r requirements-jax.txt
 python -m pip check
 python analyze.py
 python probe_gae/analyze.py
+PPO_GAE_MODE=canonical PPO_RESULTS_DIR=results_cartpole50k python analyze.py --env CartPole-v1
+PPO_GAE_MODE=canonical PPO_RESULTS_DIR=results python analyze.py --env LunarLander-v3
 ```
 
-With the default variables, analysis uses the saved historical reward matrices.
+The first two analysis commands read historical data. The final two
+use Bash syntax to select the new matrices. No models are required.
 Follow the [canonical protocol](ppo-empirical-studies/02_factorial_attribution/README.md#canonical-gae-replication)
 for new runs. Archived package versions appear in each run’s metadata.
 The supported Torch pin changed to 2.8.0 for SB3 2.9.0.

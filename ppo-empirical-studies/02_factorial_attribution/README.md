@@ -112,6 +112,19 @@ python evaluate.py --env CartPole-v1 --workers 3
 python analyze.py --env CartPole-v1
 ```
 
+### Canonical results
+
+* [CartPole 50k means](results_cartpole50k/canonical/tables/stats_CartPole-v1.csv)
+  and [contrasts](results_cartpole50k/canonical/tables/contrasts_CartPole-v1.md).
+  Five arms × ten training seeds × 100 deterministic evaluation episodes.
+  The nominal 50,000-step budget rounds down to 49,152 (24 full rollouts).
+  JAX CleanRL has the highest sample mean (488.93). The within-JAX difference
+  is −30.28 [−85.16, 12.11]. None of the six contrasts passes Holm at 5%.
+  Reanalyse with `PPO_GAE_MODE=canonical PPO_RESULTS_DIR=results_cartpole50k python analyze.py --env CartPole-v1`.
+  The historical matrix used different packages, including Torch 2.5.1
+  and NumPy 2.4.6 in some arms. Differences across these two matrices
+  cannot be attributed solely to the GAE change.
+
 ## 5. Reading the results
 
 If Q4/Q6 ≈ 0 and Q2/Q3 ≈ 0 but Q1/Q5 ≠ 0 → the difference is implementation-level.

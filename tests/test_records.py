@@ -65,3 +65,21 @@ class Records(unittest.TestCase):
             for scores in row["returns"].values():
                 self.assertEqual(len(scores), 100)
                 self.assertTrue(all(0 < score <= 500 for score in scores))
+
+    def test_canonical_coverage(self):
+        arms = {"sb3_torch", "cleanrl_torch", "cleanrl_sb3mode_torch", "jax_cleanrl", "jax_sb3"}
+        expected = {f"{arm}__seed{seed}" for arm in arms for seed in range(10)}
+        for matrix in STUDY.glob("results*/canonical/tables/eval_rewards_*.csv"):
+            env = matrix.stem.removeprefix("eval_rewards_")
+            with matrix.open() as stream:
+                reader = csv.reader(stream)
+                self.assertEqual(set(next(reader)), expected)
+                self.assertEqual(len(list(reader)), 100)
+            for col in expected:
+                arm, seed = col.split("__seed")
+                file = matrix.parents[1] / "meta" / f"{arm}_{env}_seed{seed}.json"
+                meta = json.loads(file.read_text())
+                self.assertEqual((meta["variant"], meta["seed"], meta["env"]), (arm, int(seed), env))
+                self.assertEqual(meta["gae_mode"], "library" if arm == "sb3_torch" else "canonical")
+                self.assertEqual(meta["total_timesteps"], {"CartPole-v1": 49152,
+                                                          "LunarLander-v3": 999424}[env])

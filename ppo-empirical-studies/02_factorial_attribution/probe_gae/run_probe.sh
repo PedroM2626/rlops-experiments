@@ -2,8 +2,7 @@
 # Reproduce the compute_gae off-by-one probe.
 #
 # The probe never writes into the study's results/: it copies the study sources to
-# a scratch workspace, sets PPO_GAE_MODE there, and brings
-# back only CSVs into probe_gae/data/.
+# a scratch workspace, sets PPO_GAE_MODE there and keeps new CSVs there.
 #
 # usage: run_probe.sh <cartpole|lunarlander> [python]
 #   needs the study's own deps (torch, gymnasium; box2d for LunarLander)
@@ -32,14 +31,13 @@ run_arm () {                        # $1 = A|B
   if [ "$arm" = B ]; then output="$WORK/canonical"; fi
 
   for seed in $SEEDS; do
-    "$PY" train_cleanrl_torch.py --env "$ENV_ID" --seed "$seed" --mode cleanrl \
+    "$PY" "$WORK/train_cleanrl_torch.py" --env "$ENV_ID" --seed "$seed" --mode cleanrl \
         --timesteps-scale "$SCALE" >"$WORK/train_${arm}_${seed}.log" 2>&1 \
       && echo "ok   $arm seed=$seed" || { echo "FAIL $arm seed=$seed"; return 1; }
   done
   if [ "$ENV_ID" = "LunarLander-v3" ]; then
-    "$PY" evaluate.py --env "$ENV_ID" >"$WORK/eval_${arm}.log" 2>&1
-    cp "$output/tables/eval_rewards_${ENV_ID}.csv" \
-       "$HERE/data/ll_eval_rewards_${arm}.csv"
+    "$PY" "$WORK/evaluate.py" --env "$ENV_ID" >"$WORK/eval_${arm}.log" 2>&1
+    cp "$output/tables/eval_rewards_${ENV_ID}.csv" "$WORK/ll_eval_rewards_${arm}.csv"
   fi
   for f in "$output"/curves/cleanrl_torch_${ENV_ID}_seed*.csv; do
     seed=$(basename "$f" | sed -E "s/.*_seed([0-9]+)\.csv/\1/")
@@ -48,7 +46,6 @@ run_arm () {                        # $1 = A|B
   done > "$WORK/finals_${arm}.csv"
 }
 
-mkdir -p "$WORK" "$HERE/data"
 cp "$STUDY"/*.py "$WORK/"
 
 if [ "$ENV_ID" = "LunarLander-v3" ]; then
@@ -62,4 +59,4 @@ PPO_GAE_MODE=canonical run_arm B
 
 echo "finals per arm (arm,seed,final_curve,1):"
 cat "$WORK"/finals_*.csv
-echo "now run: python analyze.py"
+echo "New outputs: $WORK. probe_gae/analyze.py reads the published data only."

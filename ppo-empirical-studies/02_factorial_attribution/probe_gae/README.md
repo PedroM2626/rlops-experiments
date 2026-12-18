@@ -1,7 +1,6 @@
 # GAE indexing probe
 
-Measures what the deviation recorded in the project README (§8, *Known deviation,
-deliberately unfixed*) is actually worth. `common.compute_gae` gates the bootstrap
+Measures what the deviation recorded in the project README (§8, *Historical deviation*) is actually worth. `common.compute_gae` gates the bootstrap
 of step *t* with `dones[t + 1]`, while SB3 and CleanRL gate it with `dones[t]`, so
 every episode boundary in the manual arms is shifted one step. The question this
 probe answers is not whether that is wrong — it is — but whether it moves the
@@ -9,11 +8,11 @@ results enough to justify retraining the manual arms.
 
 ## Design
 
-Two arms, identical in every respect except the one toggled line:
+Two arms, identical in every respect except the GAE mode:
 
 | arm | indexing | meaning |
 |---|---|---|
-| A | `dones[t + 1]` | as committed in this study |
+| A | `dones[t + 1]` | historical default |
 | B | `dones[t]` | SB3 / CleanRL convention |
 
 Same interpreter and libraries as the committed runs (Python 3.11.9, torch 2.5.1,
@@ -23,8 +22,8 @@ curves are still in their rising part rather than pinned at the ceiling. The arm
 same `compute_gae`, so the effect measured here is expected to carry to the JAX arm
 as well, though only the Torch arm was actually run.
 
-`run_probe.sh` copies the study sources into `probe_gae/workspace/` and toggles the
-line there. It never writes into this project's `results/`, which stay as the record
+`run_probe.sh` copies the study sources into `probe_gae/workspace/` and selects the
+mode there. Fresh outputs remain in that workspace. It never writes into this project's `results/`, which stay as the record
 of the study.
 
 ## Results
@@ -67,10 +66,8 @@ not three unlucky seeds.
   convention is wrong. What it does establish is that the manual arms are not
   running a textbook GAE, so every manual-vs-SB3 contrast in the study carries this
   as a confound.
-- **What correcting it would cost.** Retraining the manual arms (~17.6 h) would
-  lower their reported LunarLander scores by roughly a quarter and widen their
-  seed spread, which changes the contrasts and could change the conclusions. That is
-  a research decision, so it is recorded here rather than taken.
+- **Scope.** These measurements apply to the manual Torch arm at the probe
+  budget. They cannot predict changes for other arms or training budgets.
 - **Seeds, not episodes, are the lever.** Within a LunarLander policy the
   per-episode sd is 120.4, so a 200-episode mean carries ±8.5 of measurement error
   against a between-seed sd of 34.0. Doubling evaluation episodes again would cut

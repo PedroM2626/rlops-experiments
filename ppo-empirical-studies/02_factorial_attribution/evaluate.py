@@ -1,4 +1,5 @@
-"""Unified deterministic evaluation for all 5 arms."""
+"""Unified deterministic evaluation for all arms."""
+from functools import lru_cache
 from __future__ import annotations
 import argparse
 import csv
@@ -35,22 +36,36 @@ def eval_sb3_zip(env_id, model_path, n_ep):
 
 
 
+@lru_cache(maxsize=1)
+def _canonical_actor():
+    import jax
+    from jax_fwd import forward
+
+    @jax.jit
+    def actor(params, obs):
+        return forward(params, obs)[0]
+
+    return actor
+
+
 def eval_jax_npz(env_id, model_path, n_ep):
     """Same greedy protocol on saved JAX ``.npz`` params: takes the argmax of the actor logits
     (critic head unused) over the same fixed eval seeds, so it is comparable with ``eval_sb3_zip``."""
     import jax.numpy as jnp
     import gymnasium as gym
     from jax_fwd import forward
-    z = np.load(model_path)
-    params = {k: jnp.asarray(z[k]) for k in z.files}
+    with np.load(model_path) as z:
+        params = {k: jnp.asarray(z[k]) for k in z.files}
+    # Keep the original eager path for historical runs.
+    actor = _canonical_actor() if config.GAE_MODE == "canonical" else None
     out = []
     for i in range(n_ep):
         env = gym.make(env_id)
         obs, _ = env.reset(seed=config.EVAL_SEED_OFFSET + i)
         tot, done = 0.0, False
         while not done:
-            logits, _ = forward(
-                params, jnp.asarray(np.asarray(obs, dtype=np.float32))[None, :])
+            batch = np.asarray(obs, dtype=np.float32)[None, :]
+            logits = actor(params, batch) if actor else forward(params, jnp.asarray(batch))[0]
             obs, r, term, trunc, _ = env.step(
                 int(np.asarray(logits)[0].argmax()))
             tot += float(r)

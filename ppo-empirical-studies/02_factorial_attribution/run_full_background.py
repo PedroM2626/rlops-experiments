@@ -1,6 +1,7 @@
 """Background runner: executes all missing (variant, env, seed) jobs in parallel."""
 from __future__ import annotations
 import subprocess
+import json
 import sys
 import os
 from concurrent.futures import ThreadPoolExecutor
@@ -14,11 +15,21 @@ import config as _c
 import variants as _v
 
 def model_exists(vid: str, env_id: str, seed: int) -> bool:
-    if vid == "sb3_torch":
-        return (_v.MODELS_DIR / f"{vid}_{env_id}_seed{seed}.zip").exists()
-    if vid in ("cleanrl_torch", "cleanrl_sb3mode_torch"):
-        return (_v.MODELS_DIR / f"{vid}_{env_id}_seed{seed}.pt").exists()
-    return (_v.MODELS_DIR / f"{vid}_{env_id}_seed{seed}.npz").exists()
+    ext = "zip" if vid == "sb3_torch" else ("npz" if vid.startswith("jax") else "pt")
+    base = f"{vid}_{env_id}_seed{seed}"
+    model = _v.MODELS_DIR / f"{base}.{ext}"
+    meta = _v.META_DIR / f"{base}.json"
+    if not model.exists() or not model.stat().st_size or not meta.exists():
+        return False
+    run = json.loads(meta.read_text(encoding="utf8"))
+    budget = _v.timesteps_for(env_id, float(_TIMESTEPS_SCALE))
+    budget -= budget % _c.N_STEPS
+    mode = "library" if vid == "sb3_torch" else _c.GAE_MODE
+    if (run["total_timesteps"] != budget or run.get("gae_mode", "library" if vid == "sb3_torch" else "legacy") != mode
+            or (run["variant"], run["env"], run["seed"]) != (vid, env_id, seed)):
+        raise ValueError(f"Incompatible cached run {base}. Use a fresh PPO_RESULTS_DIR.")
+    return True
+
 
 def job_cmd(vid: str, env_id: str, seed: int) -> list[str]:
     v = next(x for x in _v.VARIANTS if x["id"] == vid)

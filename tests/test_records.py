@@ -30,16 +30,18 @@ class Records(unittest.TestCase):
                         self.assertEqual(len(row), width, rows.line_num)
 
     def test_reproduce_contrasts(self):
-        for directory in ("results", "results_cartpole50k"):
-            source = STUDY / directory / "tables"
-            args = [] if directory == "results" else ["--env", "CartPole-v1"]
+        for source in STUDY.glob("results*/**/tables"):
+            inputs = sorted(source.glob("eval_rewards_*.csv"))
+            if not inputs:
+                continue
+            args = [] if len(inputs) == 2 else ["--env", inputs[0].stem.removeprefix("eval_rewards_")]
             with tempfile.TemporaryDirectory() as tmp:
                 dest = Path(tmp) / "tables"
                 dest.mkdir()
                 for path in source.glob("eval_rewards_*.csv"):
                     shutil.copy(path, dest)
                 subprocess.run([sys.executable, "analyze.py", *args], cwd=STUDY,
-                               env=dict(os.environ, PPO_RESULTS_DIR=tmp), check=True)
+                               env=dict(os.environ, PPO_RESULTS_DIR=tmp, PPO_GAE_MODE="legacy"), check=True)
                 for path in source.glob("contrasts_*"):
                     self.assertEqual(path.read_text(encoding="utf8"),
                                      (dest / path.name).read_text(encoding="utf8"))

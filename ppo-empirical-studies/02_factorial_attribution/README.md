@@ -63,13 +63,15 @@ Notes for this repo on Windows:
 Runs:
 
 ```bash
+export PPO_RESULTS_DIR="$PWD/runtime/smoke"
 # smoke test (1 env, 1 seed, 1% of the budget; validates the pipeline)
 python run_all.py --env CartPole-v1 --seeds 0 --timesteps-scale 0.01
 
-# full experiment, sequential (50 runs; slow: ~1 day on a single CPU)
+export PPO_RESULTS_DIR="$PWD/runtime/full"
+# full experiment, sequential (9 variants × 2 environments × 5 seeds)
 python run_all.py
 
-# recommended: resume-safe parallel runner (skips jobs whose model already exists)
+# recommended: parallel runner (skip matching saved models and metadata)
 python run_full_background.py --workers 8                 # everything still missing
 python run_full_background.py --workers 8 --env LunarLander-v3
 python run_full_background.py --workers 8 --only jax_sb3,jax_cleanrl
@@ -89,6 +91,27 @@ Costs measured on this hardware (i9-14900HX, CPU): SB3 ≈ 236s (CartPole) /
 740–1010s. Outputs: `results/models`, `results/curves`, `results/tables`,
 `results/plots`, `results/meta`, `results/logs`.
 
+### Canonical GAE replication
+
+Set `PPO_GAE_MODE=canonical` before training, evaluation **and** analysis.
+The runner then appends `canonical/` to `PPO_RESULTS_DIR`. The historical
+default is `legacy`. In PowerShell set variables with
+`$env:PPO_GAE_MODE="canonical"`. Use a fresh directory for each budget.
+The SB3 reference always uses library GAE. Training metadata records the
+effective mask, seed, budget, Git revision when available and package versions.
+The hyperparameter list of seeds describes defaults. The top-level seed identifies
+each actual run. JAX canonical evaluation compiles the actor with JIT.
+
+```bash
+export PPO_GAE_MODE=canonical
+export PPO_RESULTS_DIR="$PWD/runtime/cartpole50k"
+python run_full_background.py --env CartPole-v1 --workers 4 --timesteps-scale 0.1 \
+  --only sb3_torch,cleanrl_torch,cleanrl_sb3mode_torch,jax_sb3,jax_cleanrl \
+  --seeds 0,1,2,3,4,5,6,7,8,9
+python evaluate.py --env CartPole-v1 --workers 3
+python analyze.py --env CartPole-v1
+```
+
 ## 5. Reading the results
 
 If Q4/Q6 ≈ 0 and Q2/Q3 ≈ 0 but Q1/Q5 ≠ 0 → the difference is implementation-level.
@@ -105,7 +128,7 @@ math as `jax_run.py`, which stays in the repo as a readable/legacy reference,
 ~3× slower); `sb3_shim.py` cv2/NumPy2 compatibility; `evaluate.py`,
 `analyze*.py`, `plot_*.py` evaluation/statistics/figures; `run_all.py`
 sequential orchestrator; `run_full_background.py` resume-safe parallel
-runner (skips jobs whose model already exists).
+runner (checks metadata and budget before reuse).
 Weights (`results/models/*`) are git-ignored and regenerable.
 
 ## 7. Reanalysis of historical runs
@@ -138,41 +161,19 @@ Regenerate without training using `python analyze.py`, then
 `PPO_RESULTS_DIR=results_cartpole50k python analyze.py --env CartPole-v1` in Bash.
 The tables supersede the earlier bootstrap tail counts, which excluded zero ties.
 
-## 8. Limitations / errata applied
+## 8. Interpretation and errata
 
-- **Bug found and fixed in this study (errata)**: `terminal_observation`
-  does not exist on a gymnasium single env, so the timeout bootstrap was
-  *inactive* (dead branch) in the manual arms; and the 0.5 MSE factor was
-  swallowed by the clipped branch. Both were fixed (bootstrap from the
-  truncation observation, `vhalf` applied in both branches) and every arm
-  with the manual SB3 spec + the relevant ablations were **retrained from
-  scratch**; the numbers above already reflect the fix. The ablation shows the
-  delta had an effect ≈ 0 on these envs (NS), so the Q2/Q4/Q6 conclusions held.
-- **Known deviation, deliberately unfixed**: the shared `common.compute_gae`
-  gates the bootstrap with `dones[t + 1]`, whereas SB3 and CleanRL gate it with
-  `dones[t]`. Each episode boundary is therefore shifted one step, so the step
-  that ends an episode bootstraps from the first observation of the next one.
-  Both manual arms (Torch and JAX) call this same function, so the comparison
-  between them is internally consistent, but neither is faithful to SB3's GAE
-  and this is a confound in any manual-vs-SB3 delta. Fixing the index changes
-  the algorithm, so it takes a retrain of the manual arms, not an edit.
-  *Measured, not assumed*: an A/B probe on `cleanrl_torch` CartPole-v1, 15
-  paired seeds at a 50k-step budget on the same interpreter and library
-  versions as the runs above, gives 323.3 ± 73.5 with the committed index
-  against 302.8 ± 48.8 with `dones[t]`. Paired mean -20.5 (SE 23.5),
-  t = -0.87, p = 0.397 (Wilcoxon p = 0.454, Levene p = 0.210), 95% CI
-  [-70.8, +29.8]. No detectable effect on CartPole; the useful output is the
-  bound, since any true mean shift is under ~22% of the arm's own score there.
-  The same probe on LunarLander-v3, extended to 41 paired seeds with every policy
-  scored over 200 deterministic episodes, **does** resolve: 85.3 ± 27.8 for the
-  committed index against 64.1 ± 48.2 for `dones[t]`, paired -21.1, 95% CI
-  [-36.9, -5.4], p = 0.0098 (Wilcoxon p = 0.022), and Levene p = 0.0025 on the
-  spread. It replicates in an independent block of 26 seeds run separately
-  (-18.8, p = 0.041), so it is not a batch artifact. The off-by-one therefore made
-  the manual arms score ~25% *better* and more consistently than a textbook GAE
-  would have on this environment - which does not make it correct, but does mean
-  every manual-vs-SB3 contrast above carries it as a confound. Correcting the index
-  would lower the manual arms' reported LunarLander scores by about a quarter and
-  widen their spread, so it is measured and documented rather than silently fixed:
-  the ~17.6 h retrain is a research decision, not a cleanup.
-  Driver, statistics and raw per-episode data: `probe_gae/`.
+The manual timeout bootstrap originally read a missing observation key and
+the clipped value loss omitted the MSE factor. The historical study reports
+retraining the affected arms after correcting those two issues.
+
+The historical manual arms share a shifted GAE mask. They use the next
+transition's done flag within a rollout, so an episode can bootstrap from
+the next episode. The canonical setting uses the current transition.
+This distinction limits historical comparisons against library SB3.
+
+The [separate paired probe](probe_gae/README.md) tested manual Torch alone.
+CartPole final training scores with 15 pairs gave a canonical minus legacy
+difference of −20.5 (95% CI [−70.8, 29.8]). On LunarLander the 41 pairs
+evaluated over 200 episodes gave −21.1 [−36.9, −5.4], paired t p = 0.0098.
+These effects need not transfer to other arms, endpoints or budgets.

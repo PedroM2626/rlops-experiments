@@ -11,6 +11,7 @@ import tempfile
 import time
 
 from env_config import get_bizhawk_environment
+from prepare_level import STATE, prepare, sandbox
 
 HERE = Path(__file__).resolve().parent
 SCRIPTS = {"neat": "MarIO.lua", "gp": "MarIO_GP.lua"}
@@ -65,11 +66,12 @@ def run(work, cmd, folder, algo, seed, duration):
     for name in ("smw_events.csv", "temp.pool", "temp_gp.gppool"):
         (work / name).unlink(missing_ok=True)
     print(f"{algo} seed {seed} for {duration}s", flush=True)
-    start = int(time.time())
+    launched = time.time()
+    start = int(launched)
     with subprocess.Popen([*cmd, "--lua=" + script, str(work / "Super Mario World (USA).sfc")],
                           cwd=work) as proc:
         try:
-            proc.wait(timeout=duration)
+            proc.wait(timeout=max(0, launched + duration - time.time()))
             raise RuntimeError(f"BizHawk exited early ({proc.returncode})")
         except subprocess.TimeoutExpired:
             proc.terminate()
@@ -77,7 +79,11 @@ def run(work, cmd, folder, algo, seed, duration):
                 proc.wait(timeout=5)
             except subprocess.TimeoutExpired:
                 proc.kill()
-    shutil.copyfile(work / "smw_events.csv", data)
+    # Ignore any samples emitted after the budget during process shutdown.
+    with (work / "smw_events.csv").open() as stream, data.open("w", newline="") as target:
+        for row in csv.reader(stream):
+            if int(row[0]) <= start + duration:
+                target.write(",".join(row) + "\n")
     curve = events(data, start, duration)
     tmp = record.with_suffix(".tmp")
     tmp.write_text(json.dumps(dict(start=start, sha256=digest(data))))
@@ -95,9 +101,11 @@ def main():
     env = get_bizhawk_environment()
     if not env.is_available:
         raise RuntimeError(env.message)
+    if not STATE.exists():
+        prepare(env)
     exe = Path(env.exec_cmd[-1])
     config = dict(duration=args.duration, seeds=args.seeds, hashes={
-        f.name: digest(f) for f in [exe, env.rom_path, env.state_path, Path(__file__),
+        f.name: digest(f) for f in [exe, env.rom_path, STATE, Path(__file__), HERE / "prepare_level.py",
                                     *(HERE / name for name in SCRIPTS.values())]})
     manifest = json.dumps(config, indent=2, sort_keys=True)
     folder = HERE / "paired" / hashlib.sha256(manifest.encode()).hexdigest()[:16]
@@ -106,13 +114,8 @@ def main():
     curves = {}
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
-        for src in env.bizhawk_dir.iterdir():
-            if src.is_dir() and src.name in ("dll", "gamedb", "Firmware", "Shaders", "Lua"):
-                shutil.copytree(src, work / src.name)
-            elif src.is_file() and (src in (exe, env.rom_path, env.state_path)
-                                    or src.suffix in (".config", ".dll") or src.name == "defctrl.json"):
-                shutil.copy2(src, work)
-        cmd = [*env.exec_cmd[:-1], str(work / exe.name)]
+        cmd = sandbox(env, work)
+        shutil.copy2(STATE, work / "DP1.state")
         for i, seed in enumerate(args.seeds):
             for algo in list(SCRIPTS)[::1 if i % 2 == 0 else -1]:
                 curves[f"{algo}_{seed}"] = run(work, cmd, folder, algo, seed, args.duration)

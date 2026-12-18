@@ -137,58 +137,14 @@ This is **interpretable science**: we can extract the decision rules of the agen
 **Problem**: intermediate solutions (stepping stones) can have low fitness.
 **Mitigation**: speciation protects structural innovations for StaleSpecies generations.
 
-## 5. Comparative Experiment Protocol
+## 5. Comparative experiment protocol
 
-### 5.1 Controlled Conditions
-
-For a fair comparison:
-- **Same game, same level**: Yoshi's Island 1 (SMW)
-- **Same initial save state**: DP1.state
-- **Same fitness function**: rightmost_x - frames/2 + 1000 (completion)
-- **Same BoxRadius**: 6 (13x13 grid = 169 inputs)
-- **Same hardware**: run sequentially on the same computer
-
-### 5.2 Parameters to Record
-
-Each generation, record in CSV:
-- generation, max_fitness, mean_fitness, std_fitness
-- best_size, mean_size, n_evals_total
-- wall_clock_seconds, completions
-
-### 5.3 Statistical Analysis
-
-For each algorithm, run N=5 independent seeds.
-Compare learning curves using:
-- Wilcoxon test (non-parametric) for the final comparison
-- Area Under Curve (AUC) of the fitness x generations curve as a convergence metric
-
-### 5.4 Actual Experimental Results (180s Paired Benchmark)
-
-Run under identical conditions on BizHawk 2.9.1 (Super Mario World USA, Yoshi's Island 1, `DP1.state`, `speedmode(600)`, fixed total duration of 180 seconds):
-
-| Evaluated Metric | NEAT (`MarIO.lua`) | Genetic Programming (`MarIO_GP.lua`) |
-| :--- | :---: | :---: |
-| **Execution Time** | 180s | 180s |
-| **Individuals Evaluated** | 1,362 evaluations | 880 evaluations |
-| **Generations Completed** | 8 generations (Gen 0 to 7, Pop=300) | 22 generations (Gen 0 to 21, Pop=40) |
-| **Initial Fitness ($F_{\max}$ Gen 0)** | 127.0 | 123.0 |
-| **Maximum Fitness Reached** | **145.0** (reached at Gen 1, 40s in) | **145.0** (reached at Gen 6, 54s in) |
-| **Final Mean Fitness ($\bar{F}$)** | 114.5 – 127.0 (dispersed population) | **144.1** (converged population) |
-| **Final Standard Deviation ($\sigma_F$)** | High (wide inter-species variance) | **3.9** (homogeneous stability) |
-| **Policy Complexity** | Non-interpretable neural graph (real weights) | Symbolic trees of 46 nodes (readable S-expressions) |
-
-#### Empirical Conclusion of the Paired Test:
-1. **In-game performance:** **strict tie** ($145.0$ vs $145.0$). Both agents converged on the same early local barrier (the first obstacle/enemy before the pit) within the 180-second training window.
-2. **Sample efficiency and convergence:** GP with $N=40$ showed much faster population convergence ($\sigma = 3.9$ and $\bar{F} = 144.1$), reaching the plateau with fewer total evaluations (880 versus 1,362).
-3. **Interpretability:** clear superiority of GP, which allowed direct inspection of the decision rules in symbolic form (`Y: NOT(tile(48, -16))`).
-
-### 5.5 Multi-Seed Verification ($N=5$, Seeds `42, 101, 202, 303, 404`)
-
-Running the Section 5.3 protocol via `run_multiseed_smw.py` (180s per run, `speedmode(600)`) confirmed the single-seed plateau across all 5 independent seeds (full table in `docs/multiseed_smw_summary.md` and `docs/multiseed_smw_summary.json`):
-- **Max Fitness**: NEAT `145.00 ± 0.00` vs. GP `145.00 ± 0.00` (Wilcoxon $p = 1.0000$, Mann-Whitney U $p = 1.0000$).
-- **Normalized AUC**: NEAT `134.44 ± 1.97` vs. GP `139.87 ± 6.00` (GP higher in 4/5 seeds; Wilcoxon $W = 1.0, p = 0.1250$; Mann-Whitney $U = 5.0, p = 0.1508$ — not significant at $\alpha = 0.05$).
-- **GP Program Size**: 19 to 38 nodes (mean 28.6), confirming consistent bloat control across seeds.
-- **Implication**: Breaking past the `145.0` obstacle barrier to evaluate full level completion and cross-level transfer requires multi-hour budgets per seed.
+The local legacy state was an intro sequence. See the [paired protocol, units and limits](../README.md#metrics-and-files).
+The [historical five-seed summary](multiseed_smw_summary.md) records equal
+maxima, with different AUC sampling units. Its earlier obstacle and sample
+efficiency interpretations are withdrawn. A matched time budget need not imply
+equal evaluations or equal generations. With five nonzero differences even
+the smallest two-sided exact signed-rank p-value is 0.0625.
 
 ## 6. Specific References
 

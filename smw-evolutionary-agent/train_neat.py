@@ -30,10 +30,8 @@ def run_neat_benchmark(duration_seconds: int = 180, custom_dir: str = None, cust
     lua_script = env.bizhawk_dir / "MarIO.lua"
     log_file = env.bizhawk_dir / "neat_training_results.txt"
 
-    # Ensure lua script is synced
-    src_lua = REPO_DIR / "MarIO.lua"
-    if src_lua.exists():
-        shutil.copy2(src_lua, lua_script)
+    from launch_mario import install_agent
+    install_agent(env, "MarIO.lua")
 
     print("=" * 65)
     print("  STARTING PAIRED NEAT AGENT BENCHMARK SESSION")
@@ -76,7 +74,7 @@ def run_neat_benchmark(duration_seconds: int = 180, custom_dir: str = None, cust
             proc.kill()
 
     # Sync back the log file to the repository if generated
-    repo_log = REPO_DIR / "neat_training_results.txt"
+    repo_log = REPO_DIR / "runtime" / "neat_training_results.txt"
     if log_file.exists():
         shutil.copy2(log_file, repo_log)
         print(f"Results synced to {repo_log.name}")

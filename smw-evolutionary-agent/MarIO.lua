@@ -838,6 +838,10 @@ function initializeRun()
         jumpPresses = 0
         previousJump = false
         savestate.load(Filename);
+        if gameinfo.getromname() == "Super Mario World (USA)" then
+            assert(memory.readbyte(0x0100) == 20 and memory.readbyte(0x13BF) == 41
+                   and memory.readbyte(0x1426) == 0, "Expected Yoshi's Island 1. Run prepare_level.py.")
+        end
         rightmost = 0
         pool.currentFrame = 0
         timeout = TimeoutConstant

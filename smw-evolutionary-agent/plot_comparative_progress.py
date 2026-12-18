@@ -9,7 +9,7 @@ Extracts, parses, and plots empirical comparative metrics from:
 
 Generates publication-quality figures:
   - docs/figures/smw_pareto_complexity_progress.png
-  - docs/figures/smw_trajectory_heatmap.png
+  - For measured positions use plot_positions.py on a paired run.
   - docs/comparative_metrics_summary.csv
 """
 
@@ -307,62 +307,6 @@ def plot_pareto_complexity(
 
 
 # ---------------------------------------------------------------------------
-# 4. Figure 2: Mario Trajectory & Obstacle Landmark Reach
-# ---------------------------------------------------------------------------
-
-def plot_trajectory_reach(df_neat: pd.DataFrame, df_gp: pd.DataFrame, output_path: Path):
-    fig, ax = plt.subplots(figsize=(13, 6))
-    fig.patch.set_facecolor("#ffffff")
-    ax.set_facecolor("#fafafa")
-    ax.grid(True, linestyle="--", alpha=0.5, color="#e0e0e0")
-
-    # Key Level Landmarks in Yoshi's Island 1 (horizontal coordinate X)
-    landmarks = [
-        (100, "Start Level", "#7f7f7f"),
-        (280, "First Pipe", "#333333"),
-        (450, "Bushes & Coin Blocks", "#333333"),
-        (650, "First Chasm (Pit)", "#d62728"),
-        (1100, "Rex & Slope", "#ff7f0e"),
-        (1600, "Banzai Bill Hazard", "#d62728"),
-        (2500, "Midpoint Gate", "#2ca02c"),
-        (4816, "Goal Giant Gate", "#1f77b4"),
-    ]
-
-    for x_pos, name, col in landmarks:
-        ax.axvline(x=x_pos, color=col, linestyle=":", alpha=0.7, linewidth=1.5)
-        ax.text(x_pos + 15, ax.get_ylim()[1] if ax.get_ylim()[1] > 0 else 22, name,
-                rotation=90, verticalalignment="top", fontsize=8, color=col, fontweight="bold")
-
-    # In SMW, raw fitness ~ rightmost - currentFrame/2; rightmost ~ fitness + frame_penalty (~ +25 to 50)
-    neat_reach = df_neat["max_fitness"].values + 35.0
-    gp_reach = df_gp["max_fitness"].values + 35.0
-
-    # Plot horizontal reach over generations
-    ax.plot(neat_reach, df_neat["generation"], "o-", color="#1f77b4", linewidth=2.5,
-            markersize=8, label="NEAT Frontier Reach (Gens 0–7)")
-    ax.plot(gp_reach, df_gp["generation"], "s--", color="#2ca02c", linewidth=2.5,
-            markersize=7, label="GP Frontier Reach (Gens 0–21)")
-
-    # Color background zones
-    ax.axvspan(0, 650, color="#ffffcc", alpha=0.3, label="Pre-Chasm Safe Zone")
-    ax.axvspan(650, 1600, color="#ffe6cc", alpha=0.3, label="Chasm & Rex Hazard Zone")
-
-    ax.set_xlim(0, 1800)
-    ax.set_ylim(-0.5, max(df_gp["generation"].max(), df_neat["generation"].max()) + 0.5)
-
-    ax.set_title("Empirical Progression Along Level 1 (Yoshi's Island 1 Landmarks)",
-                 fontsize=13, fontweight="bold", pad=12)
-    ax.set_xlabel("Horizontal Mario Coordinate X (Pixels)", fontsize=11)
-    ax.set_ylabel("Generation Index (g)", fontsize=11)
-    ax.legend(loc="lower right", framealpha=0.95, fontsize=9)
-
-    plt.tight_layout(pad=2.0)
-    plt.savefig(output_path, dpi=300)
-    plt.close()
-    print(f"[OK] Saved figure: {output_path}")
-
-
-# ---------------------------------------------------------------------------
 # 5. Summary Table Exporter
 # ---------------------------------------------------------------------------
 
@@ -439,9 +383,6 @@ def main():
     print("\n[3/4] Generating publication-quality figures...")
     fig1_path = FIGURES_DIR / "smw_pareto_complexity_progress.png"
     plot_pareto_complexity(df_neat, df_gp, neat_complexity, syntax_stats, fig1_path)
-
-    fig2_path = FIGURES_DIR / "smw_trajectory_heatmap.png"
-    plot_trajectory_reach(df_neat, df_gp, fig2_path)
 
     print("\n[4/4] Exporting statistical contrast tables...")
     csv_path = DOCS_DIR / "comparative_metrics_summary.csv"

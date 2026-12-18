@@ -6,7 +6,7 @@ Cross-platform environment validation and preparation for smw-evolutionary-agent
 Checks:
   1. Cryptographic integrity of the Super Mario World (USA) ROM via SHA-1.
   2. Presence and configuration of the BizHawk 2.9+ executables and libraries.
-  3. Integrity and format of the native DP1.state savestate.
+  3. Presence of the local Yoshi’s Island 1 state.
   4. Presence of the evolutionary scripts: MarIO.lua (NEAT) and MarIO_GP.lua (Genetic Programming).
 """
 
@@ -22,17 +22,18 @@ from env_config import BizHawkEnvironment, get_bizhawk_environment
 
 REPO_DIR = Path(__file__).resolve().parent
 ROM_REPO = REPO_DIR / "Super Mario World (USA).sfc"
-STATE_REPO = REPO_DIR / "DP1.state"
+from prepare_level import STATE
 ROM_SHA1_USA = "6b47bb75d16514b6a476aa0c73a683a2a4c18765"
 
 
 def check_rom(env: BizHawkEnvironment) -> bool:
     print("\n[1/4] Checking ROM integrity...")
-    if not ROM_REPO.exists():
+    rom = env.rom_path if env.rom_path.exists() else ROM_REPO
+    if not rom.exists():
         print(f"  [ERROR] ROM not found at: {ROM_REPO}")
         return False
 
-    data = ROM_REPO.read_bytes()
+    data = rom.read_bytes()
     sha1 = hashlib.sha1(data).hexdigest()
     print(f"  File    : {ROM_REPO.name}")
     print(f"  Size    : {len(data) // 1024} KB")
@@ -43,7 +44,7 @@ def check_rom(env: BizHawkEnvironment) -> bool:
     else:
         print(f"  [WARNING] SHA-1 differs from expected ({ROM_SHA1_USA}).")
 
-    if not env.rom_path.exists() or env.rom_path.stat().st_size != len(data):
+    if not env.rom_path.exists():
         env.bizhawk_dir.mkdir(parents=True, exist_ok=True)
         shutil.copy2(ROM_REPO, env.rom_path)
         print(f"  [OK] ROM synchronized with {env.bizhawk_dir}")
@@ -62,23 +63,12 @@ def check_emulator(env: BizHawkEnvironment) -> bool:
 
 
 def check_savestate(env: BizHawkEnvironment) -> bool:
-    print("\n[3/4] Checking native savestate (DP1.state)...")
-    valid_in_repo = STATE_REPO.exists() and STATE_REPO.stat().st_size > 10_000
-    valid_in_biz = env.state_path.exists() and env.state_path.stat().st_size > 10_000
-
-    if valid_in_repo:
-        with open(STATE_REPO, "rb") as f:
-            magic = f.read(4)
-        if magic.startswith(b"PK") or magic.startswith(b"BZh"):
-            print(f"  [OK] Native savestate verified in repo ({STATE_REPO.stat().st_size // 1024} KB).")
-            if not valid_in_biz:
-                env.bizhawk_dir.mkdir(parents=True, exist_ok=True)
-                shutil.copy2(STATE_REPO, env.state_path)
-                print(f"  [OK] DP1.state synchronized with {env.bizhawk_dir}")
-            return True
-
-    print("  [INFO] DP1.state must be generated on first launch.")
-    return True
+    print("\n[3/4] Checking local level state...")
+    if not STATE.exists():
+        print("  [INFO] First launch will generate runtime/yi1.state.")
+        return True
+    print("  [INFO] Found runtime/yi1.state. Lua checks the level at reset.")
+    return STATE.stat().st_size > 10000
 
 
 def check_scripts(env: BizHawkEnvironment) -> bool:
@@ -87,11 +77,8 @@ def check_scripts(env: BizHawkEnvironment) -> bool:
     all_ok = True
     for s in scripts:
         src = REPO_DIR / s
-        dst = env.bizhawk_dir / s
         if src.exists():
-            env.bizhawk_dir.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(src, dst)
-            print(f"  [OK] {s} ({src.stat().st_size // 1024} KB) copied to {env.bizhawk_dir.name}.")
+            print(f"  [OK] {s} ({src.stat().st_size // 1024} KB) present.")
         else:
             print(f"  [ERROR] {s} not found in repository.")
             all_ok = False
@@ -128,7 +115,7 @@ def main():
     ok_scripts = check_scripts(env)
 
     print("\n" + "-" * 65)
-    if ok_rom and ok_emu and ok_scripts:
+    if ok_rom and ok_emu and ok_state and ok_scripts:
         print("  [SUCCESS] Environment is fully configured and ready to run.")
         print("  Execute: python launch_mario.py")
         print("-" * 65 + "\n")

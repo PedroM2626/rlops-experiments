@@ -29,10 +29,8 @@ def run_training(duration_seconds: int = 180, custom_dir: str = None, custom_bin
     lua_script = env.bizhawk_dir / "MarIO_GP.lua"
     log_file = env.bizhawk_dir / "gp_training_results.txt"
 
-    # Ensure lua script is synced
-    src_lua = REPO_DIR / "MarIO_GP.lua"
-    if src_lua.exists():
-        shutil.copy2(src_lua, lua_script)
+    from launch_mario import install_agent
+    install_agent(env, "MarIO_GP.lua")
 
     print("=" * 65)
     print("  STARTING GP AGENT TRAINING SESSION")
@@ -78,7 +76,7 @@ def run_training(duration_seconds: int = 180, custom_dir: str = None, custom_bin
             proc.kill()
 
     # Sync back the log file to the repository if generated
-    repo_log = REPO_DIR / "gp_training_results.txt"
+    repo_log = REPO_DIR / "runtime" / "gp_training_results.txt"
     if log_file.exists():
         shutil.copy2(log_file, repo_log)
         print(f"Results synced to {repo_log.name}")

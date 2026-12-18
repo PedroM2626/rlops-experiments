@@ -6,6 +6,55 @@ using NEAT. [MarIO_GP.lua](MarIO_GP.lua) evolves a symbolic tree for each of
 eight buttons. Both sample tiles and sprites around Mario. See the
 [operator and complexity notes](docs/comparison.md).
 
+## One hour per seed
+
+In [ten paired runs per algorithm](paired/dac10c134ec04477/manifest.json)
+on Yoshi’s Island 1, **neither controller triggered the goal**.
+NEAT reached farther in nine pairs. GP set the single highest X at 4,530
+on seed 404. NEAT’s maximum was 3,676 on the same seed. Median maximum X
+was 3,155.5 for NEAT and 717.5 for GP. All runs started at X = 16.
+
+| Mean of ten per-seed measurements | NEAT | GP | Holm p |
+|---|---:|---:|---:|
+| Maximum X, first 2,187 evaluations | 1,799.2 | 1,150.2 | 0.5469 |
+| Maximum X, one hour | 2,965.7 | 1,254.7 | 0.0176 |
+| Fitness AUC per evaluation, first 2,187 | 415.76 | 391.83 | 0.7910 |
+| Fitness AUC per second, one hour | 1,212.35 | 480.99 | 0.0156 |
+
+![Maximum X per seed at equal evaluation counts and after one hour](docs/figures/smw_hour_positions.png)
+
+NEAT completed 39,906 evaluations and GP 37,362. The common cutoff is the
+shortest run (GP 404). The timed comparisons favor NEAT under this setup.
+At equal counts both comparisons remain inconclusive. The exploratory
+[contrasts](paired/dac10c134ec04477/contrasts.csv) use all 1,024 sign flips
+of paired differences, a two-sided mean statistic including ties, and Holm
+adjustment over these four tests. They assume independent pairs and sign
+symmetry under the null. Five concurrent emulators shared one host.
+Performance may depend on load, population sizes and the initial state.
+
+[Goal counts](paired/dac10c134ec04477/goals_3600s.json) use one binary outcome
+per seed and algorithm. The exact two-sided McNemar test compares discordant
+pairs. With zero discordant pairs its value is left null. Repeated successes
+within a run count only once for this comparison. The position tables also
+report total and common-budget goal counts and the first successful evaluation
+and second (blank if absent).
+
+| Elapsed time | Mean NEAT maximum X | Mean GP maximum X | Common evaluation count |
+|---|---:|---:|---:|
+| [15 min](paired/dac10c134ec04477/positions_900s.csv) | 1,799.3 | 614.1 | 778 |
+| [30 min](paired/dac10c134ec04477/positions_1800s.csv) | 2,546.7 | 718.6 | 1,299 |
+| [60 min](paired/dac10c134ec04477/positions_3600s.csv) | 2,965.7 | 1,254.7 | 2,187 |
+
+The first two rows use prefixes of the same runs. Rebuild the reports from
+the archived CSVs without BizHawk. Only the plot needs Matplotlib.
+
+```powershell
+$d = "paired/dac10c134ec04477"
+python report_positions.py $d --seconds 900
+python report_positions.py $d --seconds 1800
+python report_positions.py $d --contrasts "$d/contrasts.csv" --plot docs/figures/smw_hour_positions.png
+```
+
 ## Reproduction
 
 The paired runner was tested on Windows with Python 3.11 and BizHawk 2.9.1.
@@ -46,7 +95,10 @@ and SHA-256 hashes of the executable, ROM, state and scripts listed in
 finished runs after checking log and champion checksums. A partial run
 starts over. The runner checks for early exits, empty or malformed logs and
 stalls (no recent log write for over 120 seconds at a periodic check).
-No cross-platform determinism is assumed.
+The published run used CRLF line endings for `prepare_level.py`. Its Git
+version is identical after normalizing to LF. A fresh checkout may produce
+a different run ID even when the emulator state contents match. Use the
+printed directory for new runs. No cross-platform determinism is assumed.
 
 For interactive inspection at normal speed use
 `python launch_mario.py --speed 100 --timeout-frames 60` (add `--gp` for GP).
@@ -96,11 +148,17 @@ positive path and is excluded from every training statistic.
 
 ## Replay and verification
 
+All [32 distinct archived picks](paired/dac10c134ec04477/verified.csv)
+matched in BizHawk. The first command plays the farthest attempt, GP 404.
+No `goal` pick is available in this batch. To see NEAT’s farthest attempt,
+use `--run neat_404 --pick farthest`. For the highest raw score in any
+given run, use `--pick best`.
+
 After setup and state preparation, use the directory printed by the runner
 or the published folder below. A replay needs no retraining.
 
 ```powershell
-python replay.py paired/dac10c134ec04477 --run neat_42 --pick best --speed 100
+python replay.py paired/dac10c134ec04477 --run gp_404 --pick farthest --speed 100
 python replay.py paired/dac10c134ec04477 --verify
 ```
 

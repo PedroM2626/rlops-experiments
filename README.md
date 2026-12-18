@@ -10,7 +10,7 @@ Start with the tables below to inspect the evidence without training a model.
 | [PPO attribution](ppo-empirical-studies/02_factorial_attribution/README.md) | How do the implementation, loss and learning schedule interact? | [Historical paired contrasts](ppo-empirical-studies/02_factorial_attribution/results/tables/) and [50k CartPole](ppo-empirical-studies/02_factorial_attribution/results_cartpole50k/tables/) |
 | [GAE boundary probe](ppo-empirical-studies/02_factorial_attribution/probe_gae/README.md) | What changes when the terminal mask uses the current transition? | [Paired seed data](ppo-empirical-studies/02_factorial_attribution/probe_gae/data/) |
 | [Evolutionary strategies](evolutionary-strategies/README.md) | How do direct search, symbolic programs and distribution models compare? | [Results](evolutionary-strategies/results/) and [force sensitivity study](evolutionary-strategies/results/force_robustness.json) |
-| [SMW](smw-evolutionary-agent/README.md) | How far do NEAT and symbolic GP controllers advance from the same state? | [Raw observations and manifests](smw-evolutionary-agent/paired/) and [state diagnostic](smw-evolutionary-agent/docs/state_probe.csv) |
+| [SMW](smw-evolutionary-agent/README.md) | How far do NEAT and symbolic GP advance, and does either reach the goal? | [Raw observations and manifests](smw-evolutionary-agent/paired/) and [state diagnostic](smw-evolutionary-agent/docs/state_probe.csv) |
 
 ## Replication highlights
 
@@ -20,7 +20,7 @@ Start with the tables below to inspect the evidence without training a model.
 | [LunarLander 1M, canonical GAE](ppo-empirical-studies/02_factorial_attribution/results/canonical/tables/contrasts_LunarLander-v3.md) | Within-JAX SB3 minus CleanRL +24.59, 95% CI [−12.42, 61.19] | The historical Q5 significance did not repeat |
 | [CartPole force perturbation](evolutionary-strategies/README.md#cartpole-force-sensitivity-and-training-cost) | At force 8, SimpleGA averaged 354.75 and OpenAI-ES 367.28 across ten training seeds | Both sample means fell relative to force 10 |
 | [SMW 180-second pairs](smw-evolutionary-agent/README.md#verified-180-second-comparison) | Median rightmost X was 482 for NEAT and 483 for GP | GP reached farther in nine of ten pairs over the first 181 evaluations |
-| [SMW one-hour pair](smw-evolutionary-agent/README.md#longer-run-on-seed-42) | NEAT reached X = 3,835 and GP X = 717 | Seed 42 only. Completion was not established |
+| [SMW one-hour pairs](smw-evolutionary-agent/README.md#one-hour-per-seed) | NEAT reached farther on 9 of 10 seeds. Median maximum X was 3,155.5 for NEAT and 717.5 for GP | Neither triggered the goal. Equal-count comparisons were inconclusive |
 
 ## Reading the results
 
@@ -120,16 +120,21 @@ Use a local BizHawk installation and your own ROM. From
 ```powershell
 python setup_environment.py
 python prepare_level.py
-python benchmark.py --duration 180 --seeds 42 101 202 303 404 505 606 707 808 909
+python replay.py paired/dac10c134ec04477 --run gp_404 --pick farthest --speed 100
+python benchmark.py --pilot --duration 30 --seeds 42
 ```
 
-See the [SMW guide](smw-evolutionary-agent/README.md) for state checks,
-interactive controls, timeouts, scoring and limitations.
+The replay shows the farthest archived attempt. The pilot trains both
+algorithms for 30 seconds each. The [SMW guide](smw-evolutionary-agent/README.md)
+covers the full 20 emulator-hour protocol, [goal detection](smw-evolutionary-agent/README.md#detector-control),
+[replay verification](smw-evolutionary-agent/README.md#replay-and-verification)
+and offline analysis.
 
 ## Data policy
 
 Raw data, analysis scripts, summary tables and selected plots are versioned.
-ROMs, emulator binaries, local states, model weights and virtual environments
+SMW champion genomes, trees and controller inputs are included.
+ROMs, emulator binaries, local states, large model checkpoints and virtual environments
 are excluded by [.gitignore](.gitignore). Missing RLlib training observations
 and inapplicable TD champion metrics are represented by JSON `null`. No
 zero returns were imputed. The 19 migrated JSON files comprise 8 RLlib and

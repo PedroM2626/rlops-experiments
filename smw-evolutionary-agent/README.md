@@ -102,6 +102,36 @@ Regenerate the table and figure from saved logs with Matplotlib installed:
 python report_positions.py paired/c1432af2338b12ac --contrasts paired/c1432af2338b12ac/contrasts.csv --plot docs/figures/smw_trajectory_heatmap.png
 ```
 
+## Longer run on seed 42
+
+One additional pair ran for 3,600 seconds per controller at the default
+threshold of 20. The shorter horizons below are prefixes of the same two
+recordings. They share observations and are not independent replications.
+The full logs contain 4,152 NEAT and 4,209 GP evaluations.
+
+| Elapsed time | NEAT max X | GP max X | First N evaluations each | NEAT max X at N | GP max X at N |
+|---|---:|---:|---:|---:|---:|
+| [15 min](paired/5a8fce108e2bce5b/positions_900s.csv) | 843 | 499 | 1,114 | 494 | 499 |
+| [30 min](paired/5a8fce108e2bce5b/positions_1800s.csv) | 2,212 | 499 | 2,209 | 848 | 499 |
+| [60 min](paired/5a8fce108e2bce5b/positions_3600s.csv) | 3,835 | 717 | 4,152 | 3,835 | 717 |
+
+The [best scores](paired/5a8fce108e2bce5b/summary.json) were 2,626.5 for
+NEAT and 499.5 for GP. The highest score and farthest position need not
+belong to the same individual. In the [NEAT log](paired/5a8fce108e2bce5b/neat_42.csv)
+all 31 observations reaching beyond X = 3,000 ended with game mode 14,
+also seen on the overworld. A return to the map alone cannot distinguish
+completion from death. Neither algorithm crossed the inherited bonus
+threshold of 4,816, which has not been validated as a finish detector for
+this level. These data establish distance only. One seed cannot establish
+a general advantage.
+
+```bash
+python benchmark.py --duration 3600 --seeds 42
+python report_positions.py paired/5a8fce108e2bce5b --seconds 900
+python report_positions.py paired/5a8fce108e2bce5b --seconds 1800
+python report_positions.py paired/5a8fce108e2bce5b --seconds 3600
+```
+
 ## Short verified benchmark
 
 The [first ten 30-second pairs](paired/31f7bcec4b687ea0/positions_30s.csv)

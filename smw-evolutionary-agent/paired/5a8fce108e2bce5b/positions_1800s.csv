@@ -1,0 +1,3 @@
+algorithm,seed,horizon,common_n,evaluations,best,auc_eval,auc_seconds,best_x,best_x_common,advanced,median_frames,longest
+neat,42,1800,2209,2825,1498.5,298.915572657311,529.4213888888889,2212,848,1662,112,1427
+gp,42,1800,2209,2209,348.5,340.3990493435944,342.7638888888889,499,499,2097,302,539

@@ -60,23 +60,55 @@ def report(folder, horizon=None, common_n=None):
 
 def plot(table, target):
     import matplotlib.pyplot as plt
-    fig, ax = plt.subplots(figsize=(9, 4.6), layout="constrained")
+    fig, axes = plt.subplots(2, 1, figsize=(8.5, 6.5), layout="constrained")
     seeds = list(dict.fromkeys(row["seed"] for row in table))
-    for i, seed in enumerate(seeds):
-        vals = [r["best_x_common"] for r in table if r["seed"] == seed]
-        ax.plot([i-.11, i+.11], vals, color="#b4bdc9", linewidth=1.5, zorder=1)
-    for name, dx, color, label in (("neat", -.11, "#18669b", "NEAT"), ("gp", .11, "#b0451a", "GP")):
-        values = [r["best_x_common"] for r in table if r["algorithm"] == name]
-        ax.scatter([i+dx for i in range(len(seeds))], values, color=color, s=52, label=label, zorder=3)
-    ax.set_xticks(range(len(seeds)), seeds)
-    ax.set(xlabel="Training seed", ylabel="Rightmost X (pixels)", ylim=(0, None))
-    ax.set_title(f"Yoshi’s Island 1   /   First {table[0]['common_n']} evaluations per run",
-                 loc="left", fontweight="bold", pad=18)
-    ax.spines[["top", "right"]].set_visible(False)
-    ax.grid(axis="y", alpha=.2)
-    ax.legend(frameon=False, ncol=2, loc="upper right", bbox_to_anchor=(1, 1.15))
-    fig.savefig(target, dpi=180)
+    for ax, metric, title in zip(axes, ("best_x_common", "best_x"), (
+        f"First {table[0]['common_n']} evaluations per run",
+        f"Full {table[0]['horizon']}-second budget per run",
+    )):
+        for i, seed in enumerate(seeds):
+            vals = [r[metric] for r in table if r["seed"] == seed]
+            ax.plot([i-.11, i+.11], vals, color="#b4bdc9", linewidth=1.5, zorder=1)
+        for name, dx, color, label in (("neat", -.11, "#18669b", "NEAT"), ("gp", .11, "#b0451a", "GP")):
+            values = [r[metric] for r in table if r["algorithm"] == name]
+            ax.scatter([i+dx for i in range(len(seeds))], values, color=color, s=44, label=label, zorder=3)
+        ax.set_xticks(range(len(seeds)), seeds)
+        ax.set(ylabel="Rightmost X (pixels)", ylim=(0, None))
+        ax.set_title(title, loc="left", fontweight="bold", pad=13)
+        ax.spines[["top", "right"]].set_visible(False)
+        ax.grid(axis="y", alpha=.2)
+    axes[1].set_xlabel("Training seed")
+    axes[0].legend(frameon=False, ncol=2, loc="lower right", bbox_to_anchor=(1, 1))
+    fig.savefig(target, dpi=150)
     plt.close(fig)
+
+
+def contrasts(table, target):
+    """Exploratory paired sign-flip tests on ten seed pairs, with Holm correction."""
+    from itertools import product
+    metrics = ("best_x_common", "best_x", "auc_eval", "auc_seconds")
+    pairs = {(r["algorithm"], r["seed"]): r for r in table}
+    seeds = sorted({r["seed"] for r in table})
+    if len(seeds) != 10:
+        raise ValueError("This descriptive comparison requires the complete ten-pair protocol")
+    results = []
+    for key in metrics:
+        a = [pairs["neat", seed][key] for seed in seeds]
+        b = [pairs["gp", seed][key] for seed in seeds]
+        diff = [x-y for x, y in zip(a, b)]
+        extreme = sum(abs(sum(x*s for x, s in zip(diff, signs))) >= abs(sum(diff)) - 1e-9
+                      for signs in product((-1, 1), repeat=len(diff)))
+        results.append(dict(metric=key, neat_mean=mean(a), gp_mean=mean(b),
+                            neat_median=median(a), gp_median=median(b),
+                            mean_difference=mean(diff), p=extreme / 2**len(diff)))
+    adjusted = 0
+    for i, row in enumerate(sorted(results, key=lambda r: r["p"])):
+        adjusted = max(adjusted, min(1, (len(results)-i) * row["p"]))
+        row["holm_p"] = adjusted
+    with target.open("w", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=results[0], lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(results)
 
 
 if __name__ == "__main__":
@@ -84,8 +116,11 @@ if __name__ == "__main__":
     parser.add_argument("folder", type=Path)
     parser.add_argument("--seconds", type=int)
     parser.add_argument("--common-n", type=int)
+    parser.add_argument("--contrasts", type=Path)
     parser.add_argument("--plot", type=Path)
     args = parser.parse_args()
     data = report(args.folder, args.seconds, args.common_n)
+    if args.contrasts:
+        contrasts(data, args.contrasts)
     if args.plot:
         plot(data, args.plot)

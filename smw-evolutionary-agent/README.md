@@ -70,6 +70,38 @@ into your emulator installation. They are separate from the isolated benchmark.
   starting at zero. Timestamps have one-second resolution. The final best uses
   every completed evaluation, including those after the common count.
 
+## Verified 180-second comparison
+
+The [ten pairs](paired/c1432af2338b12ac/positions_180s.csv) use the verified
+state and threshold 20. The two budgets answer different questions.
+NEAT evaluated 787.9 individuals on average per run and GP evaluated 256.9.
+An equal-count comparison ends at 181 evaluations. This is less than NEAT’s
+initial population of 300, whereas GP has a population of 40.
+
+| Endpoint, mean over ten seeds | NEAT | GP | Holm p |
+|---|---:|---:|---:|
+| Rightmost X, first 181 evaluations | 137.5 | 397.8 | 0.0176 |
+| Rightmost X, full 180 seconds | 720.1 | 448.6 | 0.0781 |
+| Fitness AUC per evaluation, first 181 | 37.74 | 203.72 | 0.0078 |
+| Fitness AUC per second, full 180 seconds | 178.80 | 248.47 | 0.1426 |
+
+GP reached farther in nine of ten pairs under equal counts. The full-time
+median rightmost X was 482 for NEAT and 483 for GP. NEAT’s mean is sensitive
+to seed 505, which reached X = 2,210. The timed endpoints are inconclusive.
+[Exploratory tests](paired/c1432af2338b12ac/contrasts.csv) enumerate all
+1,024 sign assignments of the paired mean difference, two-sided with ties,
+assuming independent seed pairs and sign symmetry under the null. Holm
+adjustment covers these four endpoints. The CPU was shared with PPO runs.
+The figure uses observed coordinates and different vertical scales.
+
+![Observed rightmost positions by training seed](docs/figures/smw_trajectory_heatmap.png)
+
+Regenerate the table and figure from saved logs with Matplotlib installed:
+
+```bash
+python report_positions.py paired/c1432af2338b12ac --contrasts paired/c1432af2338b12ac/contrasts.csv --plot docs/figures/smw_trajectory_heatmap.png
+```
+
 ## Short verified benchmark
 
 The [first ten 30-second pairs](paired/31f7bcec4b687ea0/positions_30s.csv)

@@ -3,6 +3,7 @@ import importlib.util
 import json
 from pathlib import Path
 import sys
+import subprocess
 import tempfile
 import unittest
 
@@ -65,3 +66,16 @@ class TestSMW(unittest.TestCase):
                 self.assertEqual(max(xs), int(run["best_x"]))
                 self.assertEqual(max(xs[:int(run["common_n"])]), int(run["best_x_common"]))
                 self.assertEqual(sum(x > 16 for x in xs), int(run["advanced"]))
+
+    def test_reproduce_180s_contrasts(self):
+        folder = SMW / "paired/c1432af2338b12ac"
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp)
+            import shutil
+            for path in folder.iterdir():
+                if path.name != "contrasts.csv":
+                    shutil.copy(path, dest)
+            out = dest / "contrasts.csv"
+            subprocess.run([sys.executable, str(SMW / "report_positions.py"), str(dest),
+                            "--contrasts", str(out)], check=True, capture_output=True)
+            self.assertEqual(out.read_text(), (folder / out.name).read_text())

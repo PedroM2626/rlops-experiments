@@ -78,24 +78,20 @@ def compute_gae(
     Returns:
         (advantages, returns) with returns = advantages + values.
 
-    Indexing caveat: the recursion gates V(s_{t+1}) with dones[t + 1], taking
-    the terminal flag from the step after the transition it should mask; SB3
-    and CleanRL gate it with dones[t]. Every episode boundary is therefore
-    shifted one step - the step that ends an episode bootstraps from the first
-    observation of the next one, and the step before it loses its bootstrap.
-    All manual arms call this one function, so the arms stay comparable to each
-    other, but they are not faithful to SB3's GAE. Correcting the index changes
-    the algorithm and would require retraining the committed arms.
+    Legacy runs use the next transition mask inside a rollout. Canonical
+    runs mask both the bootstrap and recursion at the current transition.
     """
+    from config import GAE_MODE
+    canonical = GAE_MODE == "canonical"
     T = len(rewards)
     adv = np.zeros(T, dtype=np.float64)
     last_gae = 0.0
     for t in reversed(range(T)):
         if t == T - 1:
-            next_non_term = 1.0 - float(last_done)
+            next_non_term = 1.0 - float(dones[t] if canonical else last_done)
             next_val = float(last_value)
         else:
-            next_non_term = 1.0 - float(dones[t + 1])
+            next_non_term = 1.0 - float(dones[t] if canonical else dones[t + 1])
             next_val = float(values[t + 1])
         delta = float(rewards[t]) + gamma * next_val * next_non_term - float(values[t])
         last_gae = delta + gamma * gae_lambda * next_non_term * last_gae
@@ -145,7 +141,16 @@ def write_meta_json(path: Path, payload: dict) -> None:
     """Writes run metadata as sorted, indented JSON, defaulting only the ``platform`` and
     ``python`` keys; the caller's dict is copied, never mutated."""
     path.parent.mkdir(parents=True, exist_ok=True)
+    import subprocess
+    from config import BASE_DIR, GAE_MODE
     payload = dict(payload)
+    payload["gae_mode"] = "library" if payload["variant"] == "sb3_torch" else GAE_MODE
+    try:
+        payload["git_revision"] = subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], cwd=BASE_DIR, text=True, stderr=subprocess.DEVNULL
+        ).strip()
+    except (OSError, subprocess.CalledProcessError):
+        payload["git_revision"] = None
     payload.setdefault("platform", platform.platform())
     payload.setdefault("python", platform.python_version())
     with open(path, "w", encoding="utf-8") as f:

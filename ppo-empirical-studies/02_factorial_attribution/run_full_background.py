@@ -33,7 +33,7 @@ def job_cmd(vid: str, env_id: str, seed: int) -> list[str]:
 def run_one(job):
     vid, env_id, seed = job
     cmd = job_cmd(vid, env_id, seed)
-    log = HERE / "results" / "logs" / f"{vid}_{env_id}_seed{seed}.log"
+    log = _c.RESULTS_DIR / "logs" / f"{vid}_{env_id}_seed{seed}.log"
     log.parent.mkdir(parents=True, exist_ok=True)
     env = dict(os.environ)
     # JAX jobs: single thread pool is fastest on this machine (JIT dominated)
@@ -54,6 +54,8 @@ def run_one(job):
 
 def main(max_workers: int = 6, only: set[str] | None = None,
          seeds: list[int] | None = None):
+    if only and not only <= set(_v.VARIANT_IDS):
+        raise ValueError("Unknown variant")
     _v.ensure_dirs()
     seed_list = seeds if seeds else list(_c.SEEDS)
     jobs = []
@@ -74,6 +76,8 @@ def main(max_workers: int = 6, only: set[str] | None = None,
             print(f"[runner] done {job} -> {status}", flush=True)
             ok &= (rc == 0)
     print(f"[runner] ALL {'OK' if ok else 'WITH FAILURES'}", flush=True)
+    if not ok:
+        raise SystemExit(1)
 
 if __name__ == "__main__":
     import argparse

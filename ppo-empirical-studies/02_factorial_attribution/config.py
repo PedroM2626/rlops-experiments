@@ -17,6 +17,11 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent
 RESULTS_DIR = Path(os.environ.get("PPO_RESULTS_DIR", str(BASE_DIR / "results")))
+GAE_MODE = os.environ.get("PPO_GAE_MODE", "legacy")
+if GAE_MODE not in {"legacy", "canonical"}:
+    raise ValueError("PPO_GAE_MODE must be legacy or canonical")
+if GAE_MODE == "canonical":
+    RESULTS_DIR = RESULTS_DIR / "canonical"
 MODELS_DIR = RESULTS_DIR / "models"
 CURVES_DIR = RESULTS_DIR / "curves"
 PLOTS_DIR = RESULTS_DIR / "plots"

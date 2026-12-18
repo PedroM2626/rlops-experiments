@@ -95,6 +95,15 @@ class TestPPOSpecsAndVariants(unittest.TestCase):
         adv_canonical = compute_gae_reference(rewards, values, dones, last_value=10.0, last_done=0.0, use_shifted_done=False)
         adv_shifted = compute_gae_reference(rewards, values, dones, last_value=10.0, last_done=0.0, use_shifted_done=True)
 
+        from unittest.mock import patch
+        import config
+        from common import compute_gae
+        for mode, expected in (("legacy", adv_shifted), ("canonical", adv_canonical)):
+            with patch.object(config, "GAE_MODE", mode):
+                adv, ret = compute_gae(rewards, values, dones, 10., False, .99, .95)
+                np.testing.assert_allclose(adv, expected, atol=1e-6)
+                np.testing.assert_allclose(ret, values + expected, atol=1e-6)
+
         # At terminal step t=1, canonical delta must be r_1 - V(s_1) = 1 - 10 = -9 (no bootstrap)
         self.assertAlmostEqual(adv_canonical[1], -9.0, places=6)
         # Shifted indexing erroneously bootstraps at t=1 using dones[2]=0

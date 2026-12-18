@@ -8,7 +8,7 @@ eight buttons. Both sample tiles and sprites around Mario. See the
 
 ## Reproduction
 
-The new paired runner was tested on Windows with Python 3.11 and BizHawk.
+The paired runner was tested on Windows with Python 3.11 and BizHawk 2.9.1.
 Install [BizHawk](https://github.com/TASEmulators/BizHawk/releases) with the
 prerequisites for your release. Set `BIZHAWK_HOME` to its installation directory
 if needed. Place your own `Super Mario World (USA).sfc` in that directory.
@@ -25,19 +25,28 @@ before pooling runs. Regenerating a state may change its binary hash.
 From this directory run the following commands separately.
 
 ```bash
-python benchmark.py --duration 30 --seeds 42 101 202 303 404 505 606 707 808 909
-python benchmark.py --duration 180 --seeds 42 101 202 303 404 505 606 707 808 909
+python benchmark.py --pilot --duration 30 --seeds 42
+python benchmark.py --duration 3600 --workers 5 --seeds 42 101 202 303 404 505 606 707 808 909
 ```
 
-The runner uses the Python standard library, creates a temporary emulator copy,
-sets the Lua RNG seed and alternates algorithm order between seed pairs. Allow
-space for the copy. Run one instance at a time. The clock starts at launch,
-including startup. Lua requests speed 600%. Actual throughput depends on the
-host. The folder in [paired](paired/) identifies the seed list, duration and
-SHA-256 hashes of the runner, emulator executable, ROM, state and Lua files.
-A completed run can resume only with a matching log checksum. An early process
-exit, an empty log or an invalid row fails the run. An emulator stall after a
-valid record can still reduce throughput. No cross-platform determinism is assumed.
+The first command keeps a smoke test under ignored `runtime/`. The second
+budgets one hour per algorithm per seed (20 emulator-hours). Five workers
+run up to five pairs concurrently, taking about four hours plus setup on
+an uninterrupted host. Each pair runs sequentially, alternating which
+algorithm starts across the seed list. Each run uses a temporary emulator
+copy and a seeded Lua RNG. Allow disk space and CPU for every worker.
+The default is one worker. Avoid concurrent launches targeting the same
+output folder. The clock includes emulator startup. Lua requests 600% speed.
+Host load affects the number of completed evaluations.
+
+The standard-library runner prints the output directory. Its name under
+[paired](paired/) derives from the seed list, duration, timeout, worker count
+and SHA-256 hashes of the executable, ROM, state and scripts listed in
+`manifest.json`. Rerunning the same command with identical inputs skips
+finished runs after checking log and champion checksums. A partial run
+starts over. The runner checks for early exits, empty or malformed logs and
+stalls (no recent log write for over 120 seconds at a periodic check).
+No cross-platform determinism is assumed.
 
 For interactive inspection at normal speed use
 `python launch_mario.py --speed 100 --timeout-frames 60` (add `--gp` for GP).
@@ -54,21 +63,73 @@ into your emulator installation. They are separate from the isolated benchmark.
 
 ## Metrics and files
 
-* Each CSV row records Unix second, generation, raw fitness, rightmost X,
-  frame counter, final X, final Y, rising edges of the combined A/B command,
-  game mode byte, player state byte and timeout label. There is no header.
-  The label describes the code path ending evaluation. It cannot establish a
-  death or collision. A button press need not produce a successful jump.
-* Raw fitness is rightmost X minus half the frame count, with a 1,000 point
-  bonus above X = 4,816 and exact zero mapped to −1. GP applies an additional
-  size penalty during selection. The paired benchmark records both algorithms
-  before that penalty. A score of 145 is not a coordinate.
+* Each headerless event CSV records Unix second, generation, raw fitness,
+  rightmost X, elapsed frames, final X and Y, A/B rising edges, game mode,
+  player state, reason, level ID, previous and final end-level timer.
+  A button press need not produce a jump. `timeout` includes inactivity
+  after death. The label alone cannot identify the cause.
+* [The detector](trial.lua) starts with the [SMW end-level timer](https://media.smwcentral.net/Iceguy/ram.htm)
+  at WRAM `$1493` equal to zero. Two consecutive nonzero samples trigger
+  `goal`. Leaving mode 20 or level 41, or observing death (`$71 = 9`),
+  disarms detection for that attempt. This measures the start of the
+  level-ending sequence. It does not confirm saved overworld progress.
+* Raw fitness is rightmost X minus half the frame count, plus 1,000 for
+  `goal`, with exact zero mapped to −1. GP applies a size penalty during
+  selection. The paired benchmark records scores before that penalty.
 * `summary.json` reports the running best with a floor of zero, the number of
   evaluations, and two normalized areas. `auc_eval` averages the running best
   through the shortest evaluation count across all runs in the manifest.
   `auc_seconds` integrates the step function over the full launch budget,
   starting at zero. Timestamps have one-second resolution. The final best uses
   every completed evaluation, including those after the common count.
+
+## Detector control
+
+Run `python jump_probe.py --goal-check` after preparing the state. This
+[isolated diagnostic](goal_probe.lua) changes player coordinates and
+temporary invulnerability in emulator RAM to bypass hazards. It stops
+writing those bytes at frame 1,594 and holds Right until the timer starts.
+The [recorded control](docs/goal_probe.csv) shows release at X = 4,793,
+first activation at X = 4,824, confirmation one frame later at X = 4,825,
+then mode 14. The diagnostic never writes the timer. It validates one
+positive path and is excluded from every training statistic.
+
+## Replay and verification
+
+After setup and state preparation, use the directory printed by the runner
+or the published folder below. A replay needs no retraining.
+
+```powershell
+python replay.py paired/dac10c134ec04477 --run neat_42 --pick best --speed 100
+python replay.py paired/dac10c134ec04477 --verify
+```
+
+Each `<algorithm>_<seed>.champions.json` selects the first highest raw score
+(`best`), greatest X (`farthest`) and highest scoring finish (`goal`, if any).
+Indices refer to one-based event rows. Shared picks are stored once.
+NEAT saves the maximum neuron ID followed by source, target, weight,
+innovation and enabled flag per gene. GP saves eight prefix trees in
+A, B, X, Y, Up, Down, Left, Right order. Each frame has one two-digit hex
+input mask in that order from low to high bit. These are individual
+snapshots. Resuming evolution would need the population and RNG state.
+
+Playback uses the recorded inputs. It checks the ROM, executable, detector,
+archive, events and initial state. If the raw state hash differs, every ZIP
+member must match the fingerprints in `state_identity.json`. Verification
+at 600% checks each distinct pick against its event row for X maximum,
+frames, terminal coordinates, mode, player state, reason, level and timer
+samples. It writes `verified.csv` after all match. This tests trajectories
+at those endpoints. It does not re-evaluate the serialized policies or
+compare every intermediate RAM value. Use `--speed` from 1 to 600 percent
+to change playback speed.
+
+## Historical protocol
+
+The remaining benchmark sections use the previous 11-column logs, ending
+at the reason field. They used a bonus above X = 4,816 without observing
+the goal timer. They lack replay archives. Use revision `551521a` for the
+old benchmark commands. Current reporting tools can read the old level logs.
+Keep these results separate from the ten one-hour pairs.
 
 ## Verified 180-second comparison
 

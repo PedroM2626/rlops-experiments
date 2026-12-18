@@ -35,12 +35,17 @@ Both approaches use the same raw fitness function:
 
     F_raw = rightmost_x - T/2 + completion_bonus
 
+The current bonus is 1,000 when the [goal detector](../trial.lua)
+observes two consecutive active timer frames on a valid attempt.
+Both controllers replace exact zero by −1. Earlier datasets used a distance
+threshold. See the [log schema](../README.md#metrics-and-files).
+
 NEAT uses fitness adjusted per species (implicit fitness sharing through speciation).
 GP uses explicit parsimony:
 
-    F_gp = F_raw - λ * max(0, |tree| - θ)
+    F_gp = F_raw - λ * max(0, total_nodes - θ)
 
-where λ = GP_ParsePenaltyRate and θ = GP_ParsePenaltyStart.
+Here λ = 0.5 and θ = 50 across all eight trees.
 
 ## 2. Complexity Analysis
 
@@ -64,7 +69,7 @@ where λ = GP_ParsePenaltyRate and θ = GP_ParsePenaltyStart.
 - Per generation: O(P * S) where P = population, S = number of species
 
 #### GP
-- Subtree crossover: O(|tree|) — enumeration + copy
+- Subtree crossover: O(total_nodes) — enumeration + copy
 - Per generation: O(P * |average_tree|)
 - Generally slower than NEAT for large populations with deep trees
 

@@ -5,19 +5,23 @@ import subprocess
 import tempfile
 import time
 import argparse
-from prepare_level import HERE, get_bizhawk_environment, sandbox
+from prepare_level import HERE, STATE, get_bizhawk_environment, sandbox
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--state-check", action="store_true")
-    check = parser.parse_args().state_check
-    probe = "state_probe" if check else "jump_probe"
-    lines = 181 if check else 69
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--state-check", action="store_true")
+    group.add_argument("--goal-check", action="store_true")
+    args = parser.parse_args()
+    probe = "goal_probe" if args.goal_check else "state_probe" if args.state_check else "jump_probe"
+    lines = {"goal_probe": 6, "state_probe": 181, "jump_probe": 69}[probe]
     env = get_bizhawk_environment()
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
         cmd = sandbox(env, work)
-        shutil.copyfile(env.state_path, work / "DP1.state")
+        if args.goal_check:
+            shutil.copy2(HERE / "trial.lua", work)
+        shutil.copyfile(STATE if args.goal_check else env.state_path, work / "DP1.state")
         shutil.copy2(HERE / f"{probe}.lua", work)
         result = work / f"{probe}.csv"
         with subprocess.Popen([*cmd, f"--lua={probe}.lua",
@@ -33,4 +37,4 @@ if __name__ == "__main__":
                     proc.kill()
         if not result.exists() or len(result.read_text().splitlines()) != lines:
             raise RuntimeError("Incomplete diagnostic")
-        shutil.copyfile(result, HERE / "docs" / result.name)
+        (HERE / "docs" / result.name).write_bytes(result.read_text().encode())

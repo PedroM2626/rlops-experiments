@@ -1,0 +1,6 @@
+event,frame,x,y,mode,player,level,timer,goal
+start,0,16,352,20,0,41,0,false
+release,1594,4793,293,20,0,41,0,false
+timer_on,1653,4824,352,20,0,41,255,false
+confirmed,1654,4825,352,20,0,41,255,true
+overworld,2353,13,-34,14,0,41,0,false

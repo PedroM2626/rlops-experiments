@@ -1,0 +1,27 @@
+{
+  "duration": 3600,
+  "hashes": {
+    "EmuHawk.exe": "6ce622d4ed4e8460ce362cf35ef67dc70096fec2c9a174cbef6a3e5b04f18bcc",
+    "MarIO.lua": "765b50cc2849a86dc34baa824b796110f1bd0ad1061da5db5dd3fd16466fa011",
+    "MarIO_GP.lua": "0c71bcf5ec3147349eaf306830cbc8b159cfd728ce064fe9047e726103e54176",
+    "Super Mario World (USA).sfc": "0838e531fe22c077528febe14cb3ff7c492f1f5fa8de354192bdff7137c27f5b",
+    "benchmark.py": "3c200434ef68b28120dbc3a1fb04e05052451c925b9ac98ebce4ea3e8d8ccd1d",
+    "prepare_level.py": "7f424d55d5a76a6e567d8cbed1cfaacc22429c3bb6b8471066cb5052d255fd2e",
+    "trial.lua": "18cc72cae3215b603251c3b9ad1ea7dfca21a5a0c037459d3e25e0c03c0d8df0",
+    "yi1.state": "bc84b02e6a6a05442bc18ca80922512ff72e46dcdeaf254b641e82cc90d743c5"
+  },
+  "seeds": [
+    42,
+    101,
+    202,
+    303,
+    404,
+    505,
+    606,
+    707,
+    808,
+    909
+  ],
+  "timeout_frames": 20,
+  "workers": 5
+}

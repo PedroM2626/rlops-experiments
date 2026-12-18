@@ -93,6 +93,36 @@ class TestSMW(unittest.TestCase):
             bench.validate_end(row[:11])
         bench.validate_end("100,4,4500.0,5000,1000,5000,352,6,20,0,timeout,41,0,0".split(","))
 
+    def test_hour_replays(self):
+        from replay import entries
+        from report_positions import goal_summary
+        folder = SMW / "paired/dac10c134ec04477"
+        config = json.loads((folder / "manifest.json").read_text())
+        self.assertEqual(config["duration"], 3600)
+        self.assertEqual(len(set(config["seeds"])), 10)
+        self.assertEqual(bench.digest(SMW / "trial.lua"), config["hashes"]["trial.lua"])
+        expected = []
+        for seed in config["seeds"]:
+            for algo in ("neat", "gp"):
+                run = f"{algo}_{seed}"
+                for name, index, _, outcome in entries(folder, run):
+                    expected.append([name, str(index), *outcome])
+        with (folder / "verified.csv").open() as stream:
+            self.assertEqual(list(csv.reader(stream))[1:], expected)
+        for horizon in (900, 1800, 3600):
+            with (folder / f"positions_{horizon}s.csv").open() as stream:
+                table = list(csv.DictReader(stream))
+            for row in table:
+                for key in ("seed", "goals", "horizon"):
+                    row[key] = int(row[key])
+                name = f"{row['algorithm']}_{row['seed']}"
+                with (folder / f"{name}.csv").open() as stream:
+                    rows = list(csv.reader(stream))[:int(row["evaluations"])]
+                self.assertTrue(all(len(r) == 14 for r in rows))
+                self.assertEqual(row["goals"], sum(r[10] == "goal" for r in rows))
+            summary = json.loads((folder / f"goals_{horizon}s.json").read_text())
+            self.assertEqual(goal_summary(table), summary)
+
     def test_paired_goals(self):
         from report_positions import goal_summary
         def make(pairs):

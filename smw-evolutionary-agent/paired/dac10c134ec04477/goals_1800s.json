@@ -1,0 +1,22 @@
+{
+  "horizon": 1800,
+  "pairs": 10,
+  "neat_only": [],
+  "gp_only": [],
+  "both": [],
+  "neither": [
+    42,
+    101,
+    202,
+    303,
+    404,
+    505,
+    606,
+    707,
+    808,
+    909
+  ],
+  "neat_goals": 0,
+  "gp_goals": 0,
+  "exact_mcnemar_p": null
+}

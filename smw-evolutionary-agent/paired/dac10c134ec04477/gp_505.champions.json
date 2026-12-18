@@ -1,0 +1,37 @@
+{
+  "algorithm": "gp",
+  "seed": 505,
+  "goals": 0,
+  "picks": {
+    "best": 3809,
+    "farthest": 3632
+  },
+  "individuals": {
+    "3632": {
+      "inputs": "8a8a8a8a8aaaaaaaaaaa8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a88888888888a8a8a8a8aa2a2a2a2a2828282828282828282828a8a8a8a8aaaaaaaaaaa0a0a0a0a0aaaaaaaaaaa8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8b8b8b8b8baaaaaaaaaa9a9a9a9a9a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a0a0a0a0a0a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8aaaaaaaaaaa8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8aaaaaaaaaaa8a8a8a8a8a8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a888888888882828282820a0a0a0a0a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a",
+      "policy": [
+        "T:spr(-64,-48)",
+        "F:OR:2|F:GT:2|T:spr(-48,96)|T:tile(16,32)|F:NOT:1|T:tile(80,16)",
+        "F:MAX:2|T:tile(80,-80)|T:spr(0,80)",
+        "F:MUL:2|F:AND:2|F:GT:2|T:spr(0,64)|T:tile(16,-80)|T:tile(64,0)|F:GT:2|T:tile(64,0)|T:tile(16,-80)",
+        "T:spr(80,0)",
+        "F:MUL:2|F:GT:2|T:tile(16,48)|T:spr(-96,16)|F:TANH:1|T:tile(16,48)",
+        "T:spr(16,0)",
+        "F:NOT:1|F:MUL:2|F:NOT:1|T:tile(48,-32)|T:spr(-64,96)"
+      ]
+    },
+    "3809": {
+      "inputs": "8a8a8a8a8aaaaaaaaaaa8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a88888888888a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a0a0a0a0a0a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8aaaaaaaaaaa8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8b8b8b8b8b8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a0a0a0a0a0a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a82828282828e8e8e8e8e8e8e8e8e8e8e8e8e8e8e82828282828a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8e8e8e8e8e8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a",
+      "policy": [
+        "T:spr(-64,-48)",
+        "F:OR:2|F:GT:2|F:GT:2|F:NOT:1|T:tile(80,16)|T:tile(16,32)|T:tile(16,32)|F:NOT:1|T:tile(80,16)",
+        "F:MAX:2|T:tile(80,-80)|T:spr(0,80)",
+        "F:MUL:2|F:AND:2|F:GT:2|T:spr(0,64)|T:tile(16,-80)|T:tile(64,0)|F:GT:2|T:spr(0,64)|F:TANH:1|F:NOT:1|T:spr(-80,-48)",
+        "T:spr(80,0)",
+        "F:MUL:2|T:tile(-96,0)|F:TANH:1|T:tile(16,48)",
+        "T:spr(16,0)",
+        "F:NOT:1|T:spr(-64,96)"
+      ]
+    }
+  }
+}

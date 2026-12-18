@@ -43,3 +43,17 @@ class Records(unittest.TestCase):
                 for path in source.glob("contrasts_*"):
                     self.assertEqual(path.read_text(encoding="utf8"),
                                      (dest / path.name).read_text(encoding="utf8"))
+
+
+    def test_force_study(self):
+        data = json.loads((ROOT / "evolutionary-strategies/results/force_robustness.json").read_text())
+        expected = {(method, seed) for method in ("SimpleGA", "OpenAI-ES") for seed in range(10)}
+        self.assertEqual(len(data["runs"]), len(expected))
+        self.assertEqual({(r["algorithm"], r["seed"]) for r in data["runs"]}, expected)
+        for row in data["runs"]:
+            self.assertTrue(0 < row["active_steps"] <= 3200 * 500)
+            self.assertGreater(row["train_seconds"], 0)
+            self.assertEqual(set(row["returns"]), {"8.0", "10.0", "12.0"})
+            for scores in row["returns"].values():
+                self.assertEqual(len(scores), 100)
+                self.assertTrue(all(0 < score <= 500 for score in scores))

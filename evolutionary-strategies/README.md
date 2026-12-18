@@ -957,3 +957,31 @@ python generate_readme_tables.py
 16. **Larrañaga, P., & Lozano, J. A.** (2002). *Estimation of Distribution Algorithms: A New Tool for Evolutionary Computation*. Springer.
 17. **Lange, R. T.** (2022). Gymnax: Standard Model Environments in JAX. *GitHub Repository*.
 
+
+
+## CartPole force sensitivity and training cost
+
+[Runner](run_force_robustness.py) · [Raw episode returns and timings](results/force_robustness.json)
+
+From this directory run `python run_force_robustness.py` with the ES requirements.
+This separate CPU experiment uses gymnax 1.0.0, JAX 0.6.2 and the default
+32 × 32 policy. For each method and seed 0–9, 32 candidates × 25 generations ×
+4 rollouts give 3,200 training episodes at force magnitude 10. The champion
+with the best observed training fitness is evaluated with fixed policies and the
+same 100 held-out resets (key 99999) at three force magnitudes. No policies
+were selected on these test values. Each cell is the mean ± sample SD
+across ten training seeds, in episode return units.
+
+| Method | Force 8 | Force 10 | Force 12 | Mean active steps | Median train seconds |
+|---|---:|---:|---:|---:|---:|
+| SimpleGA | 354.75 ± 148.95 | 388.50 ± 120.85 | 399.38 ± 106.83 | 178,232 | 9.58 |
+| OpenAI-ES | 367.28 ± 151.60 | 384.62 ± 129.12 | 411.59 ± 95.44 | 256,384 | 8.09 |
+
+Both methods have lower average returns at force 8 than at force 10.
+Variability across seeds is large. This comparison does not establish a winner
+or robustness to other perturbations. Active steps count rewarded CartPole
+transitions before masking. JAX executes fixed 500-step scans even after
+termination. Timing uses a synchronized training call after a separate warm-up,
+excludes testing and compilation, and alternates method order. Other experiments
+shared the machine, so the timings describe this run only. The JSON revision
+identifies the base checkout used while developing the accompanying runner.

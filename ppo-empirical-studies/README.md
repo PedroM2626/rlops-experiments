@@ -41,12 +41,12 @@ encoded as JSON null. Plots omit missing values when aggregating across seeds.
 
 The [reanalysis and all tables](02_factorial_attribution/README.md#7-reanalysis-of-historical-runs)
 use paired sign flips with Holm adjustment and pointwise bootstrap intervals.
-On LunarLander, JAX SB3 exceeds JAX CleanRL by 50.17 points (adjusted p = 0.0352).
+In historical LunarLander runs, JAX SB3 exceeds JAX CleanRL by 50.17 points (adjusted p = 0.0352).
 No individual change passes Holm against CleanRL. The 50k CartPole estimate
 has the opposite sign but remains inconclusive. The historical GAE difference
 below limits comparisons with library SB3.
 
-### Canonical CartPole replication
+### Canonical replications
 
 The [new CartPole matrix](02_factorial_attribution/results_cartpole50k/canonical/tables/contrasts_CartPole-v1.md)
 includes five arms with ten seeds each and 49,152 training steps per seed.
@@ -54,6 +54,13 @@ JAX SB3 minus JAX CleanRL averaged −30.28 points [−85.16, 12.11].
 None of the six contrasts passed Holm at 5%. Differences from historical
 runs also reflect dependency changes. For a controlled mask comparison see
 the dedicated probe.
+
+The [canonical LunarLander matrix](02_factorial_attribution/results/canonical/tables/contrasts_LunarLander-v3.md)
+used 999,424 steps per policy. The five arms used the same ten seeds as
+the 50k CartPole replication, with 100 evaluation episodes per policy.
+The within-JAX difference was +24.59 [−12.42, 61.19], Holm p = 1.
+The historical significance did not repeat. No single-delta ablation
+was retrained in this replication.
 
 ## 4. GAE indexing
 

@@ -69,7 +69,10 @@ class Records(unittest.TestCase):
     def test_canonical_coverage(self):
         arms = {"sb3_torch", "cleanrl_torch", "cleanrl_sb3mode_torch", "jax_cleanrl", "jax_sb3"}
         expected = {f"{arm}__seed{seed}" for arm in arms for seed in range(10)}
-        for matrix in STUDY.glob("results*/canonical/tables/eval_rewards_*.csv"):
+        matrices = sorted(STUDY.glob("results*/canonical/tables/eval_rewards_*.csv"))
+        self.assertEqual({m.name for m in matrices}, {"eval_rewards_CartPole-v1.csv",
+                                                     "eval_rewards_LunarLander-v3.csv"})
+        for matrix in matrices:
             env = matrix.stem.removeprefix("eval_rewards_")
             with matrix.open() as stream:
                 reader = csv.reader(stream)
@@ -80,6 +83,13 @@ class Records(unittest.TestCase):
                 file = matrix.parents[1] / "meta" / f"{arm}_{env}_seed{seed}.json"
                 meta = json.loads(file.read_text())
                 self.assertEqual((meta["variant"], meta["seed"], meta["env"]), (arm, int(seed), env))
+                curve = matrix.parents[1] / "curves" / (file.stem + ".csv")
+                with curve.open() as stream:
+                    last_step = int(list(csv.reader(stream))[-1][0])
+                budget = meta["total_timesteps"]
+                # SB3 logs at fixed intervals, including 983-step intervals for CartPole.
+                interval = min(2048, budget // 50) if arm == "sb3_torch" else 2048
+                self.assertEqual(last_step, budget // interval * interval)
                 self.assertEqual(meta["gae_mode"], "library" if arm == "sb3_torch" else "canonical")
                 self.assertEqual(meta["total_timesteps"], {"CartPole-v1": 49152,
                                                           "LunarLander-v3": 999424}[env])

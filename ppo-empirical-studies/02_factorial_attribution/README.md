@@ -110,7 +110,16 @@ python run_full_background.py --env CartPole-v1 --workers 4 --timesteps-scale 0.
   --seeds 0,1,2,3,4,5,6,7,8,9
 python evaluate.py --env CartPole-v1 --workers 3
 python analyze.py --env CartPole-v1
+
+export PPO_RESULTS_DIR="$PWD/runtime/lunarlander1m"
+python run_full_background.py --env LunarLander-v3 --workers 4 \
+  --only sb3_torch,cleanrl_torch,cleanrl_sb3mode_torch,jax_sb3,jax_cleanrl \
+  --seeds 0,1,2,3,4,5,6,7,8,9
+python evaluate.py --env LunarLander-v3 --workers 3
+python analyze.py --env LunarLander-v3
 ```
+
+Use a fresh shell for the historical analysis below, or unset both variables.
 
 ### Canonical results
 
@@ -125,12 +134,36 @@ python analyze.py --env CartPole-v1
   and NumPy 2.4.6 in some arms. Differences across these two matrices
   cannot be attributed solely to the GAE change.
 
+* [LunarLander 1M means](results/canonical/tables/stats_LunarLander-v3.csv)
+  and [contrasts](results/canonical/tables/contrasts_LunarLander-v3.md).
+  Five arms × ten training seeds × 100 deterministic evaluation episodes.
+  The effective budget was 999,424 steps (488 full rollouts). JAX SB3 minus
+  JAX CleanRL was +24.59 [−12.42, 61.19], raw p = 0.2461 and Holm p = 1.
+  None of the six contrasts passes Holm at 5%. The historical Q5 result
+  did not replicate at that threshold. Package versions and GAE both changed.
+  The four single-delta ablations remain historical.
+  Reanalyse with `PPO_GAE_MODE=canonical PPO_RESULTS_DIR=results python analyze.py --env LunarLander-v3`.
+
+| Canonical arm | CartPole 50k | LunarLander 1M |
+|---|---:|---:|
+| SB3 library | 457.56 ± 74.28 | 131.37 ± 93.62 |
+| Manual Torch CleanRL | 475.39 ± 39.25 | 116.78 ± 41.03 |
+| Manual Torch SB3 bridge | 406.02 ± 105.96 | 154.90 ± 67.38 |
+| JAX SB3 | 458.66 ± 75.22 | 137.07 ± 76.44 |
+| JAX CleanRL | 488.93 ± 22.59 | 112.48 ± 22.65 |
+
+Cells give mean return ± sample SD across ten training seeds.
+The effective training budgets use whole rollouts. The tests below apply
+to both historical and canonical tables. Several repository revisions
+appear in metadata because other study changes were committed during training.
+
 ## 5. Reading the results
 
-If Q4/Q6 ≈ 0 and Q2/Q3 ≈ 0 but Q1/Q5 ≠ 0 → the difference is implementation-level.
-If Q2/Q3 are large even with the spec held fixed → the stack/library carries weight.
-The bridge (`cleanrl_sb3mode_torch`) is the crucial test: the same manual Torch
-code as CleanRL, but wearing the SB3 spec.
+Q5 compares two specifications in the same JAX implementation. Q4 and Q6
+use the manual Torch bridge. A wide interval around a small estimate can
+include important effects in either direction. Equivalence would require a
+predefined margin and an appropriate test. Training curves and evaluation
+returns are separate endpoints.
 
 ## 6. Files
 
@@ -170,7 +203,7 @@ Intervals and adjusted tests can disagree, particularly at small sample sizes.
   ten seeds. Q5 changes direction (−79.90, adjusted p = 0.1172).
   No contrast passes Holm. This does not establish a reversal in the population.
 
-Regenerate without training using `python analyze.py`, then
+In a fresh shell with default mode, regenerate without training using `python analyze.py`, then
 `PPO_RESULTS_DIR=results_cartpole50k python analyze.py --env CartPole-v1` in Bash.
 The tables supersede the earlier bootstrap tail counts, which excluded zero ties.
 

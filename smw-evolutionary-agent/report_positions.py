@@ -8,7 +8,7 @@ from statistics import mean, median
 from benchmark import digest, events, metrics
 
 
-def report(folder, horizon=None):
+def report(folder, horizon=None, common_n=None):
     config = json.loads((folder / "manifest.json").read_text())
     if "yi1.state" not in config["hashes"]:
         raise ValueError("Legacy savestate. Exclude from level comparisons.")
@@ -31,6 +31,10 @@ def report(folder, horizon=None):
                 raise ValueError("No observations at this horizon")
             runs[name, seed] = curve, rows[:len(curve)]
     n = min(len(curve) for curve, _ in runs.values())
+    if common_n is not None:
+        if not 0 < common_n <= n:
+            raise ValueError("Common budget exceeds available observations")
+        n = common_n
     table = []
     for (name, seed), (curve, rows) in runs.items():
         x = [int(r[3]) for r in rows]
@@ -39,7 +43,8 @@ def report(folder, horizon=None):
                           **metrics(curve, n, seconds), best_x=max(x),
                           best_x_common=max(x[:n]), advanced=sum(v > 16 for v in x),
                           median_frames=median(frames), longest=max(frames)))
-    dest = folder / f"positions_{seconds}s.csv"
+    suffix = "" if common_n is None else f"_n{n}"
+    dest = folder / f"positions_{seconds}s{suffix}.csv"
     with dest.open("w", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=table[0], lineterminator="\n")
         writer.writeheader()
@@ -78,8 +83,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("folder", type=Path)
     parser.add_argument("--seconds", type=int)
+    parser.add_argument("--common-n", type=int)
     parser.add_argument("--plot", type=Path)
     args = parser.parse_args()
-    data = report(args.folder, args.seconds)
+    data = report(args.folder, args.seconds, args.common_n)
     if args.plot:
         plot(data, args.plot)

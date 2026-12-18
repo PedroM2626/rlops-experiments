@@ -1,0 +1,125 @@
+{
+  "common_n": 31,
+  "runs": {
+    "neat_42": {
+      "evaluations": 31,
+      "best": 0,
+      "auc_eval": 0.0,
+      "auc_seconds": 0.0
+    },
+    "gp_42": {
+      "evaluations": 32,
+      "best": 183.5,
+      "auc_eval": 183.5,
+      "auc_seconds": 110.1
+    },
+    "gp_101": {
+      "evaluations": 51,
+      "best": 250.5,
+      "auc_eval": 226.25806451612902,
+      "auc_seconds": 175.35
+    },
+    "neat_101": {
+      "evaluations": 50,
+      "best": 12.5,
+      "auc_eval": 9.274193548387096,
+      "auc_seconds": 7.916666666666667
+    },
+    "neat_202": {
+      "evaluations": 47,
+      "best": 0,
+      "auc_eval": 0.0,
+      "auc_seconds": 0.0
+    },
+    "gp_202": {
+      "evaluations": 43,
+      "best": 79.5,
+      "auc_eval": 64.11290322580645,
+      "auc_seconds": 53.0
+    },
+    "gp_303": {
+      "evaluations": 49,
+      "best": 99.0,
+      "auc_eval": 15.14516129032258,
+      "auc_seconds": 35.266666666666666
+    },
+    "neat_303": {
+      "evaluations": 59,
+      "best": 180.0,
+      "auc_eval": 162.58064516129033,
+      "auc_seconds": 126.0
+    },
+    "neat_404": {
+      "evaluations": 60,
+      "best": 0,
+      "auc_eval": 0.0,
+      "auc_seconds": 0.0
+    },
+    "gp_404": {
+      "evaluations": 54,
+      "best": 84.0,
+      "auc_eval": 33.0,
+      "auc_seconds": 45.0
+    },
+    "gp_505": {
+      "evaluations": 55,
+      "best": 48.0,
+      "auc_eval": 20.580645161290324,
+      "auc_seconds": 24.066666666666666
+    },
+    "neat_505": {
+      "evaluations": 57,
+      "best": 12.5,
+      "auc_eval": 6.451612903225806,
+      "auc_seconds": 7.083333333333333
+    },
+    "neat_606": {
+      "evaluations": 63,
+      "best": 0,
+      "auc_eval": 0.0,
+      "auc_seconds": 0.0
+    },
+    "gp_606": {
+      "evaluations": 52,
+      "best": 76.5,
+      "auc_eval": 37.95161290322581,
+      "auc_seconds": 35.45
+    },
+    "gp_707": {
+      "evaluations": 48,
+      "best": 48.0,
+      "auc_eval": 48.0,
+      "auc_seconds": 38.4
+    },
+    "neat_707": {
+      "evaluations": 50,
+      "best": 12.5,
+      "auc_eval": 8.870967741935484,
+      "auc_seconds": 7.083333333333333
+    },
+    "neat_808": {
+      "evaluations": 53,
+      "best": 12.5,
+      "auc_eval": 6.048387096774194,
+      "auc_seconds": 6.666666666666667
+    },
+    "gp_808": {
+      "evaluations": 43,
+      "best": 230.5,
+      "auc_eval": 26.370967741935484,
+      "auc_seconds": 78.7
+    },
+    "gp_909": {
+      "evaluations": 40,
+      "best": 182.0,
+      "auc_eval": 131.61290322580646,
+      "auc_seconds": 110.78333333333333
+    },
+    "neat_909": {
+      "evaluations": 49,
+      "best": 0,
+      "auc_eval": 0.0,
+      "auc_seconds": 0.0
+    }
+  }
+}

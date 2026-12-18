@@ -82,6 +82,39 @@ measure the initial population. NEAT uses 300 members and GP uses 40.
 A run with fewer than 300 NEAT evaluations cannot assess NEAT across generations.
 Use `python report_positions.py paired/31f7bcec4b687ea0` to reproduce the CSV.
 
+### Does the reset happen too soon?
+
+Two further ten-seed batches ran for 30 seconds per arm, with the load
+notification suppressed throughout. The same script hashes, state and seeds
+were used at both thresholds. Rightmost X is an absolute map coordinate,
+starting at 16. Each distance result averages one maximum per seed.
+
+| Inactivity setting | Controller | Median frames | Trials advancing right | Mean max X in 30 s | Mean max X in first 31 |
+|---|---|---:|---:|---:|---:|
+| [20](paired/238ea23fda224061/positions_30s_n31.csv) | NEAT | 27 | 35 / 1,220 | 176.9 | 158.9 |
+| 20 | GP | 27 | 226 / 769 | 367.0 | 274.9 |
+| [60](paired/ac483b710906a772/positions_30s.csv) | NEAT | 80 | 11 / 519 | 97.5 | 97.5 |
+| 60 | GP | 80 | 95 / 467 | 310.7 | 293.2 |
+
+A larger threshold allowed more time before reset and fewer attempts in
+30 seconds. With 31 attempts per run, GP reached the same maximum X on nine
+pairs and improved on one. NEAT improved on one, tied on four and regressed
+on five. These are descriptive results. The batches ran in sequence and host
+load varied. Most attempts did not advance right, which includes idle agents
+and agents moving left. The threshold also changes the frame penalty, so
+raw fitness differences cannot isolate movement. The published default
+remains 20. Reproduce the comparison with the commands below.
+
+```bash
+python benchmark.py --duration 30 --timeout-frames 20 --seeds 42 101 202 303 404 505 606 707 808 909
+python benchmark.py --duration 30 --timeout-frames 60 --seeds 42 101 202 303 404 505 606 707 808 909
+python report_positions.py paired/238ea23fda224061 --common-n 31
+python report_positions.py paired/ac483b710906a772
+```
+
+New run IDs can differ. When comparing new batches, use the minimum count
+across both batches as `--common-n` in each report.
+
 ## Why the historical plateau is unreliable
 
 The local legacy `DP1.state` (SHA-256 starting `07f2d6ca`) loaded the

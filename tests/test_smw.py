@@ -1,3 +1,4 @@
+import csv
 import importlib.util
 import json
 from pathlib import Path
@@ -45,3 +46,22 @@ class TestSMW(unittest.TestCase):
             self.assertEqual(summary["runs"], {
                 k: bench.metrics(c, n, duration) for k, c in curves.items()
             })
+
+    def test_verified_positions(self):
+        for table in (SMW / "paired").glob("*/positions_*.csv"):
+            manifest = json.loads(table.with_name("manifest.json").read_text())
+            self.assertIn("yi1.state", manifest["hashes"])
+            with table.open() as stream:
+                runs = list(csv.DictReader(stream))
+            self.assertEqual(len(runs), 2 * len(manifest["seeds"]))
+            for run in runs:
+                path = table.with_name(f"{run['algorithm']}_{run['seed']}.csv")
+                start = json.loads(path.with_suffix(".json").read_text())["start"]
+                with path.open() as stream:
+                    rows = [r for r in csv.reader(stream) if int(r[0]) - start <= int(run["horizon"])]
+                xs = [int(r[3]) for r in rows]
+                self.assertGreaterEqual(len(xs), int(run["common_n"]))
+                self.assertEqual(len(xs), int(run["evaluations"]))
+                self.assertEqual(max(xs), int(run["best_x"]))
+                self.assertEqual(max(xs[:int(run["common_n"])]), int(run["best_x_common"]))
+                self.assertEqual(sum(x > 16 for x in xs), int(run["advanced"]))
